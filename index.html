@@ -55,7 +55,7 @@ var LKZ=(function(){
   return {norm:norm,hash:hash,stimmt:stimmt,angemeldet:angemeldet,merken:merken,abmelden:abmelden,gemerkt:gemerkt};
 })();
 </script>
-  <script>var SEITEN_VERSION = "d4bc9c55f202";</script>
+  <script>var SEITEN_VERSION = "54c30c6b9dc6";</script>
 
   <!-- Alles Weitere erzeugt _werkzeuge/index_bauen.py. Bitte nicht von Hand ändern. -->
   <style>
@@ -287,6 +287,14 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
   <main class="rahmen">
     <section class="aktuell" id="aktuell" aria-labelledby="aktuell-titel" hidden></section>
 
+    <section class="lerncoach-box" id="training" aria-labelledby="training-titel" hidden>
+      <div>
+        <h2 id="training-titel">Prüfungstrainer</h2>
+        <p>Fit für die Abschlussprüfung: kurze Runden aus allen Halbjahren, Punkte sammeln und Abzeichen holen.</p>
+      </div>
+      <div class="lerncoach-knoepfe" id="training-knoepfe"></div>
+    </section>
+
     <section class="lerncoach-box" id="lerncoach" aria-labelledby="lerncoach-titel" hidden>
       <div>
         <h2 id="lerncoach-titel">Lerncoach</h2>
@@ -348,6 +356,11 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
       <div class="karten" id="geschrieben-karten"></div>
     </section>
 
+    <section id="einzelsimulationen" aria-labelledby="einzelsimulationen-titel" hidden>
+      <div class="abschnitt-kopf"><div><h2 id="einzelsimulationen-titel">Simulationen</h2></div></div>
+      <div class="karten" id="einzelsimulation-karten"></div>
+    </section>
+
     <section id="simulationen" aria-labelledby="simulationen-titel" hidden>
       <div class="abschnitt-kopf"><div><h2 id="simulationen-titel">Lernsimulationen</h2><p>Versuche virtuell vorbereiten. Dazu gibt es das Laborheft für den echten Versuch.</p></div></div>
       <div class="karten" id="simulation-karten"></div>
@@ -392,7 +405,7 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
  "klasse": "13PF",
  "fach": "Mathematik",
  "schuljahr": "2026/27",
- "erzeugt": "2026-11-23",
+ "erzeugt": "2026-12-11",
  "wochen": [
   {
    "nr": 1,
@@ -533,6 +546,25 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
    },
    "extra": [],
    "thema": "Torwand beim Sportfest"
+  },
+  {
+   "nr": 9,
+   "material": {
+    "lernen": {
+     "html": "woche-09/lernen.html",
+     "pdf": "woche-09/lernen.pdf",
+     "loesung": {
+      "pdf": "woche-09/lernen_loesungen.pdf"
+     }
+    },
+    "ueben": {
+     "html": "woche-09/ueben.html",
+     "pdf": "woche-09/ueben.pdf",
+     "dauer": "20 Min."
+    }
+   },
+   "extra": [],
+   "thema": "Ziehungen im Handyspiel"
   }
  ],
  "materialien": [],
@@ -545,6 +577,7 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
   }
  ],
  "klausuren": [],
+ "einzelsimulationen": [],
  "simulationen": [],
  "praktikum": [],
  "projekte": [],
@@ -575,6 +608,12 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
    "titel": "Etappe 8 · Torwand beim Sportfest",
    "dauer": "",
    "nr": 8
+  },
+  {
+   "pdf": "planung/woche-09.pdf",
+   "titel": "Etappe 9 · Ziehungen im Handyspiel",
+   "dauer": "",
+   "nr": 9
   }
  ],
  "werkstatt": {
@@ -672,6 +711,7 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
     if (klausuren) zahlen.push("<b>" + klausuren + "</b> Probeklausuren");
     var geschrieben = d.klausuren || [];
     if (geschrieben.length) zahlen.push("<b>" + geschrieben.length + "</b> Klausuren");
+    var einzelsimulationen = d.einzelsimulationen || [];
     var simulationen = d.simulationen || [];
     if (simulationen.length) zahlen.push("<b>" + simulationen.length + "</b> Lernsimulationen");
     var praktikum = (d.praktikum || []).concat([]);
@@ -684,6 +724,7 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
 
     var sprung = [];
     if (aktuell) sprung.push('<a href="#aktuell">Diese Etappe</a>');
+    if (d.training) sprung.push('<a href="#training">Prüfungstrainer</a>');
     if (d.lerncoach) sprung.push('<a href="#lerncoach">Lerncoach</a>');
     if (d.werkstatt) sprung.push('<a href="#werkstatt">KI-Werkstatt</a>');
     var projekte = d.projekte || [];
@@ -692,12 +733,18 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
     if (d.materialien.length) sprung.push('<a href="#skripte">Skripte</a>');
     if (klausuren) sprung.push('<a href="#klausuren">Probeklausuren</a>');
     if (geschrieben.length) sprung.push('<a href="#geschrieben">Klausuren</a>');
+    if (einzelsimulationen.length) sprung.push('<a href="#einzelsimulationen">Simulationen</a>');
     if (simulationen.length) sprung.push('<a href="#simulationen">Lernsimulationen</a>');
     if (praktikum.length || praktikumMaterial.length) sprung.push('<a href="#praktikum">Praktikum</a>');
     if (modelle.length) sprung.push('<a href="#modelle">3D-Modelle</a>');
     var planung = d.planung || [];
     if (planung.length) sprung.push('<a href="#planung">Unterrichtsplanung</a>');
     document.getElementById("sprung").innerHTML = sprung.join("");
+
+    if (d.training) {
+      document.getElementById("training-knoepfe").innerHTML = '<a class="haupt" href="' + esc(d.training.html) + '">Prüfungstrainer öffnen</a>';
+      document.getElementById("training").hidden = false;
+    }
 
     if (d.lerncoach) {
       document.getElementById("lerncoach-knoepfe").innerHTML =
@@ -832,6 +879,13 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
       document.getElementById("geschrieben-karten").innerHTML =
         geschrieben.map(function (k) { return klausurKarte(k, "klausur", "Besprechung öffnen"); }).join("");
       document.getElementById("geschrieben").hidden = false;
+    }
+    if (einzelsimulationen.length) {
+      document.getElementById("einzelsimulation-karten").innerHTML = einzelsimulationen.map(function (s) {
+        return '<div class="karte"><div><h3>' + esc(s.titel) + '</h3></div><div class="materialien">' +
+          knopf("simulation", {html: s.html}, "Simulation starten", s.dauer) + "</div></div>";
+      }).join("");
+      document.getElementById("einzelsimulationen").hidden = false;
     }
     // Lernsimulation: Simulation (volle Seite wie lernen.html) und Laborheft (PDF, daneben Lösung)
     if (simulationen.length) {
