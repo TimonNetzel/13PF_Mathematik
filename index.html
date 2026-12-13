@@ -18,7 +18,11 @@
    Der eingegebene Code wird im Browser unter 'lk-code' gemerkt (localStorage, gilt für alle Seiten desselben Ursprungs,
    bei GitHub Pages also für alle Klassen-Repos). Abmelden löscht ihn wieder.
    Einzige Quelle dieser Datei: .claude/skills/mint-lernabenteuer/assets/lk_zugang.js (wird von build_sim.py,
-   projekt_bauen.py und index_bauen.py eingebettet, nicht abschreiben). */
+   projekt_bauen.py und index_bauen.py eingebettet, nicht abschreiben).
+   Nacharbeitscode: je Klasse und Etappe ein eigener Code aus 8 Zeichen (z. B. „K7QM-2HXA“) für Schüler, die allein nacharbeiten.
+   Er entsteht aus dem Lehrkraft-Code, der Klasse und der Etappe (naCode). Die Übersichtsseite zeigt ihn nach der Anmeldung der
+   Lehrkraft. Das Lernabenteuer enthält nur seinen Fingerabdruck (naHash, CONFIG.nacharbeit.hash). Aus dem Nacharbeitscode lässt
+   sich der Lehrkraft-Code nicht zurückrechnen. Gegenstück in lk_zugang.py (gleiche Rechnung). */
 var LKZ=(function(){
   var KEY='lk-code';
   function norm(c){return String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
@@ -45,6 +49,12 @@ var LKZ=(function(){
       for(i=0;i<8;i++)H[i]=(H[i]+h[i])|0}
     return H.map(function(x){return('00000000'+(x>>>0).toString(16)).slice(-8)}).join('')}
   function hash(code){return sha256('lk1|'+norm(code))}
+  var NA_ZEICHEN='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // ohne 0, O, 1, I (verwechselbar)
+  /* Nacharbeitscode der Klasse für Etappe n, berechnet aus dem Lehrkraft-Code (nur auf dem Gerät der Lehrkraft) */
+  function naCode(lkCode,klasse,n){var h=sha256('na1|'+norm(lkCode)+'|'+norm(klasse)+'|'+Number(n)),c='';
+    for(var i=0;i<8;i++)c+=NA_ZEICHEN.charAt(parseInt(h.substr(2*i,2),16)%32);return c.slice(0,4)+'-'+c.slice(4)}
+  function naHash(code){return sha256('na2|'+norm(code))}
+  function naStimmt(eingabe,fingerabdruck){return !!fingerabdruck&&norm(eingabe).length===8&&naHash(eingabe)===fingerabdruck}
   function gemerkt(){try{return localStorage.getItem(KEY)||''}catch(e){return ''}}
   /* true, wenn der eingegebene Code zum Fingerabdruck passt */
   function stimmt(eingabe,fingerabdruck){return !!fingerabdruck&&norm(eingabe).length>=8&&hash(eingabe)===fingerabdruck}
@@ -52,10 +62,10 @@ var LKZ=(function(){
   function angemeldet(fingerabdruck){var g=gemerkt();return !!g&&stimmt(g,fingerabdruck)}
   function merken(code){try{localStorage.setItem(KEY,norm(code))}catch(e){}}
   function abmelden(){try{localStorage.removeItem(KEY)}catch(e){}}
-  return {norm:norm,hash:hash,stimmt:stimmt,angemeldet:angemeldet,merken:merken,abmelden:abmelden,gemerkt:gemerkt};
+  return {norm:norm,hash:hash,naCode:naCode,naHash:naHash,naStimmt:naStimmt,stimmt:stimmt,angemeldet:angemeldet,merken:merken,abmelden:abmelden,gemerkt:gemerkt};
 })();
 </script>
-  <script>var SEITEN_VERSION = "54c30c6b9dc6";</script>
+  <script>var SEITEN_VERSION = "56b4612ce8c7";</script>
 
   <!-- Alles Weitere erzeugt _werkzeuge/index_bauen.py. Bitte nicht von Hand ändern. -->
   <style>
@@ -233,6 +243,11 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 #lk-dialog input { width: 100%; min-height: 44px; margin-bottom: 10px; padding: 8px 12px; color: var(--tinte); background: var(--flaeche-2); border: 1px solid var(--linie-stark); border-radius: 10px; font-size: 1rem; }
 #lk-dialog .reihe { display: flex; gap: 8px; }
 #lk-meldung { min-height: 1.3em; color: var(--klausur); }
+#lk-na { margin: 0 0 12px; }
+#lk-na summary { cursor: pointer; font-weight: 600; margin-bottom: 6px; }
+#lk-na ul { margin: 0 0 8px; padding: 0; list-style: none; max-height: 40vh; overflow-y: auto; }
+#lk-na li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--linie); }
+#lk-na code { font-size: 1rem; letter-spacing: .05em; }
 footer { margin: 44px 0 0; padding: 18px 0 max(28px, env(safe-area-inset-bottom)); color: var(--leise); border-top: 1px solid var(--linie); font-size: .85rem; }
 
 /* Beamer */
@@ -391,6 +406,11 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
       </div>
       <div id="lk-ein" hidden>
         <p>Der Lehrkraft-Modus ist auf diesem Gerät aktiv. Er gilt in allen Lernabenteuern und in der Projekt-App dieser Klassen.</p>
+        <details id="lk-na" hidden>
+          <summary>📚 Nacharbeitscodes</summary>
+          <p>Für Schüler, die allein nacharbeiten. Der Code gilt nur für das Lernabenteuer dieser Etappe. Er öffnet alle Stationen, die Aufgaben löst der Schüler selbst. Eingabe im Lernabenteuer unter ⚙️. Der Code wirkt in Lernabenteuern, die ab Dezember 2026 gebaut wurden. Ältere baut das Wochenpaket bei Bedarf neu.</p>
+          <ul id="lk-na-liste"></ul>
+        </details>
         <div class="reihe"><button class="knopf-leise" id="lk-ab" type="button">Abmelden</button><button class="knopf-leise" data-zu type="button">Schließen</button></div>
       </div>
     </dialog>
@@ -405,7 +425,7 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
  "klasse": "13PF",
  "fach": "Mathematik",
  "schuljahr": "2026/27",
- "erzeugt": "2026-12-11",
+ "erzeugt": "2026-12-13",
  "wochen": [
   {
    "nr": 1,
@@ -565,6 +585,25 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
    },
    "extra": [],
    "thema": "Ziehungen im Handyspiel"
+  },
+  {
+   "nr": 10,
+   "material": {
+    "lernen": {
+     "html": "woche-10/lernen.html",
+     "pdf": "woche-10/lernen.pdf",
+     "loesung": {
+      "pdf": "woche-10/lernen_loesungen.pdf"
+     }
+    },
+    "ueben": {
+     "html": "woche-10/ueben.html",
+     "pdf": "woche-10/ueben.pdf",
+     "dauer": "20 Min."
+    }
+   },
+   "extra": [],
+   "thema": "Event-Ziehungen im Handyspiel"
   }
  ],
  "materialien": [],
@@ -614,6 +653,12 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
    "titel": "Etappe 9 · Ziehungen im Handyspiel",
    "dauer": "",
    "nr": 9
+  },
+  {
+   "pdf": "planung/woche-10.pdf",
+   "titel": "Etappe 10 · Event-Ziehungen im Handyspiel",
+   "dauer": "",
+   "nr": 10
   }
  ],
  "werkstatt": {
@@ -943,6 +988,13 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
         var vl = document.getElementById("lk-verlauf");
         if (vl) { vl.hidden = !(drin && VERLAUF_URL); if (VERLAUF_URL) vl.href = VERLAUF_URL; }
         meldung.textContent = "";
+        // Nacharbeitscodes: nur auf diesem Gerät aus dem gemerkten Lehrkraft-Code berechnet, nie in der Seite gespeichert
+        var na = document.getElementById("lk-na"), naListe = document.getElementById("lk-na-liste");
+        var mitLernen = wochen.filter(function (w) { return w.material && w.material.lernen; });
+        na.hidden = !(drin && mitLernen.length);
+        naListe.innerHTML = drin ? mitLernen.map(function (w) {
+          return "<li><span>Etappe " + w.nr + "</span><code>" + LKZ.naCode(LKZ.gemerkt(), d.klasse, w.nr) + "</code></li>";
+        }).join("") : "";
       }
       function anmelden() {
         if (LKZ.stimmt(feld.value, LK_HASH)) { LKZ.merken(feld.value); feld.value = ""; zeige(); }
