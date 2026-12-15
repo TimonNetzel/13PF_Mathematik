@@ -65,7 +65,7 @@ var LKZ=(function(){
   return {norm:norm,hash:hash,naCode:naCode,naHash:naHash,naStimmt:naStimmt,stimmt:stimmt,angemeldet:angemeldet,merken:merken,abmelden:abmelden,gemerkt:gemerkt};
 })();
 </script>
-  <script>var SEITEN_VERSION = "fc715c821c63";</script>
+  <script>var SEITEN_VERSION = "fa5caf8b6461";</script>
 
   <!-- Alles Weitere erzeugt _werkzeuge/index_bauen.py. Bitte nicht von Hand ändern. -->
   <style>
@@ -230,6 +230,8 @@ h2 { margin: 0 0 4px; font-size: 1.45rem; letter-spacing: -.02em; }
 .karte h3 { margin: 0; font-size: 1rem; line-height: 1.35; }
 .karte .woche-meta { margin-top: 2px; }
 .karte .materialien { margin-top: auto; }
+.rubrik--aufbau .karte { border-left: 5px solid #2ea043; }
+.rubrik--pruefung .karte { border-left: 5px solid #3884ff; }
 .spalten { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px; }
 h3.gruppe { margin: 0 0 10px; color: var(--leise); font-size: .85rem; letter-spacing: .05em; text-transform: uppercase; }
 .spalten .karten { grid-template-columns: 1fr; }
@@ -313,7 +315,7 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
     <section class="lerncoach-box" id="funktionslabor" aria-labelledby="funktionslabor-titel" hidden>
       <div>
         <h2 id="funktionslabor-titel">Funktionslabor</h2>
-        <p>Alle Themen des Halbjahres an einem Ort: Regler schieben, Missionen lösen, Ergebnisse aus dem Üben prüfen.</p>
+        <p id="funktionslabor-text">Alle Themen des Halbjahres an einem Ort: Regler schieben, Missionen lösen, Ergebnisse aus dem Üben prüfen.</p>
       </div>
       <div class="lerncoach-knoepfe" id="funktionslabor-knoepfe"></div>
     </section>
@@ -324,6 +326,14 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
         <p>Dein Plan für die Klausur, 15 Minuten Karten zweimal pro Woche, Ampel und Fehlerprotokoll.</p>
       </div>
       <div class="lerncoach-knoepfe" id="lerncoach-knoepfe"></div>
+    </section>
+
+    <section class="lerncoach-box" id="rechner" aria-labelledby="rechner-titel" hidden>
+      <div>
+        <h2 id="rechner-titel">Rechnerpass TI-Nspire</h2>
+        <p>Der Taschenrechner auf dem iPad Schritt für Schritt: eine Karte je Etappe mit Beispiel, typischen Fehlern und Schreibweise für die Klausur.</p>
+      </div>
+      <div class="lerncoach-knoepfe" id="rechner-knoepfe"></div>
     </section>
 
     <section class="lerncoach-box" id="werkstatt" aria-labelledby="werkstatt-titel" hidden>
@@ -364,6 +374,11 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
       <div class="karten" id="praktikum-karten"></div>
     </section>
 
+    <section id="laborsimulationen" class="rubrik rubrik--aufbau" aria-labelledby="laborsimulationen-titel" hidden>
+      <div class="abschnitt-kopf"><div><h2 id="laborsimulationen-titel">🔧 Im Labor: Versuch aufbauen</h2><p>Echtes Gerät bedienen, aufbauen, justieren und messen. Am Ende steht die Laborfreigabe.</p></div></div>
+      <div class="karten" id="laborsimulation-karten"></div>
+    </section>
+
     <section id="skripte" aria-labelledby="skripte-titel" hidden>
       <div class="abschnitt-kopf"><div><h2 id="skripte-titel">Skripte &amp; Anleitungen</h2><p>Begleitmaterial für das ganze Halbjahr.</p></div></div>
       <div class="karten" id="skript-karten"></div>
@@ -379,15 +394,16 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
       <div class="karten" id="geschrieben-karten"></div>
     </section>
 
+    <section id="pruefungssimulationen" class="rubrik rubrik--pruefung" aria-labelledby="pruefungssimulationen-titel" hidden>
+      <div class="abschnitt-kopf"><div><h2 id="pruefungssimulationen-titel">🎯 Für die Prüfung: Simulation zur Station</h2><p>Modell verstehen und rechnen wie in der Abschlussprüfung. Jede Simulation gehört zu einer Station im Prüfungstrainer.</p></div></div>
+      <div class="karten" id="pruefungssimulation-karten"></div>
+    </section>
+
     <section id="einzelsimulationen" aria-labelledby="einzelsimulationen-titel" hidden>
       <div class="abschnitt-kopf"><div><h2 id="einzelsimulationen-titel">Simulationen</h2></div></div>
       <div class="karten" id="einzelsimulation-karten"></div>
     </section>
 
-    <section id="simulationen" aria-labelledby="simulationen-titel" hidden>
-      <div class="abschnitt-kopf"><div><h2 id="simulationen-titel">Lernsimulationen</h2><p>Versuche virtuell vorbereiten. Dazu gibt es das Laborheft für den echten Versuch.</p></div></div>
-      <div class="karten" id="simulation-karten"></div>
-    </section>
 
     <section id="modelle" aria-labelledby="modelle-titel" hidden>
       <div class="abschnitt-kopf"><div><h2 id="modelle-titel">3D-Modelle</h2><p>Bauteile drehen, zerlegen und von allen Seiten ansehen.</p></div></div>
@@ -433,7 +449,7 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
  "klasse": "13PF",
  "fach": "Mathematik",
  "schuljahr": "2026/27",
- "erzeugt": "2026-12-13",
+ "erzeugt": "2026-12-15",
  "wochen": [
   {
    "nr": 1,
@@ -631,6 +647,8 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
  "modelle": [],
  "probe_hilfen": [],
  "praktikum_material": [],
+ "sim_aufbau": [],
+ "sim_pruefung": [],
  "planung": [
   {
    "pdf": "planung/woche-05.pdf",
@@ -769,7 +787,10 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
     if (geschrieben.length) zahlen.push("<b>" + geschrieben.length + "</b> Klausuren");
     var einzelsimulationen = d.einzelsimulationen || [];
     var simulationen = d.simulationen || [];
-    if (simulationen.length) zahlen.push("<b>" + simulationen.length + "</b> Lernsimulationen");
+    var simAufbau = d.sim_aufbau || [];
+    var simPruefung = d.sim_pruefung || [];
+    if (simAufbau.length + simulationen.length) zahlen.push("<b>" + (simAufbau.length + simulationen.length) + "</b> Laborsimulationen");
+    if (simPruefung.length) zahlen.push("<b>" + simPruefung.length + "</b> Prüfungssimulationen");
     var praktikum = (d.praktikum || []).concat([]);
     var praktikumMaterial = d.praktikum_material || [];
     var probeHilfen = d.probe_hilfen || [];
@@ -781,8 +802,9 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
     var sprung = [];
     if (aktuell) sprung.push('<a href="#aktuell">Diese Etappe</a>');
     if (d.training) sprung.push('<a href="#training">Prüfungstrainer</a>');
-    if (d.funktionslabor) sprung.push('<a href="#funktionslabor">Funktionslabor</a>');
+    if (d.funktionslabor) sprung.push('<a href="#funktionslabor">' + esc(d.funktionslabor.titel || "Funktionslabor") + '</a>');
     if (d.lerncoach) sprung.push('<a href="#lerncoach">Lerncoach</a>');
+    if (d.rechner) sprung.push('<a href="#rechner">Rechnerpass</a>');
     if (d.werkstatt) sprung.push('<a href="#werkstatt">KI-Werkstatt</a>');
     var projekte = d.projekte || [];
     if (projekte.length) sprung.push('<a href="#projekte">Projekt</a>');
@@ -790,9 +812,10 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
     if (d.materialien.length) sprung.push('<a href="#skripte">Skripte</a>');
     if (klausuren) sprung.push('<a href="#klausuren">Probeklausuren</a>');
     if (geschrieben.length) sprung.push('<a href="#geschrieben">Klausuren</a>');
-    if (einzelsimulationen.length) sprung.push('<a href="#einzelsimulationen">Simulationen</a>');
-    if (simulationen.length) sprung.push('<a href="#simulationen">Lernsimulationen</a>');
     if (praktikum.length || praktikumMaterial.length) sprung.push('<a href="#praktikum">Praktikum</a>');
+    if (simAufbau.length + simulationen.length) sprung.push('<a href="#laborsimulationen">Im Labor</a>');
+    if (simPruefung.length) sprung.push('<a href="#pruefungssimulationen">Für die Prüfung</a>');
+    if (einzelsimulationen.length) sprung.push('<a href="#einzelsimulationen">Simulationen</a>');
     if (modelle.length) sprung.push('<a href="#modelle">3D-Modelle</a>');
     var planung = d.planung || [];
     if (planung.length) sprung.push('<a href="#planung">Unterrichtsplanung</a>');
@@ -804,7 +827,10 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
     }
 
     if (d.funktionslabor) {
-      document.getElementById("funktionslabor-knoepfe").innerHTML = '<a class="haupt" href="' + esc(d.funktionslabor.html) + '">Funktionslabor öffnen</a>';
+      var flTitel = d.funktionslabor.titel || "Funktionslabor";
+      document.getElementById("funktionslabor-titel").textContent = flTitel;
+      if (d.funktionslabor.text) document.getElementById("funktionslabor-text").textContent = d.funktionslabor.text;
+      document.getElementById("funktionslabor-knoepfe").innerHTML = '<a class="haupt" href="' + esc(d.funktionslabor.html) + '">' + esc(flTitel) + ' öffnen</a>';
       document.getElementById("funktionslabor").hidden = false;
     }
 
@@ -813,6 +839,13 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
         '<a class="haupt" href="' + esc(d.lerncoach.html) + '">Lerncoach öffnen</a>' +
         (d.lerncoach.hintergrund ? '<a href="' + esc(d.lerncoach.hintergrund) + '">Warum so?</a>' : "");
       document.getElementById("lerncoach").hidden = false;
+    }
+
+    if (d.rechner) {
+      document.getElementById("rechner-knoepfe").innerHTML =
+        '<a class="haupt" href="' + esc(d.rechner.html) + '">Rechnerpass öffnen</a>' +
+        (d.rechner.pdf ? '<a href="' + esc(d.rechner.pdf) + '">Karten als PDF</a>' : "");
+      document.getElementById("rechner").hidden = false;
     }
 
     if (d.werkstatt) {
@@ -949,9 +982,25 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
       }).join("");
       document.getElementById("einzelsimulationen").hidden = false;
     }
-    // Lernsimulation: Simulation (volle Seite wie lernen.html) und Laborheft (PDF, daneben Lösung)
-    if (simulationen.length) {
-      document.getElementById("simulation-karten").innerHTML = simulationen.map(function (s) {
+    // Rubrik Prüfung: Simulation zur Station, dazu der Weg in die Welt des Prüfungstrainers
+    if (simPruefung.length) {
+      document.getElementById("pruefungssimulation-karten").innerHTML = simPruefung.map(function (s) {
+        var meta = [s.stationen ? "Station " + s.stationen.join(", ") : "", s.dauer].filter(Boolean).join(" · ");
+        return '<div class="karte"><div><h3>' + esc(s.titel) + "</h3>" +
+          (meta ? '<div class="woche-meta">' + esc(meta) + "</div>" : "") + "</div>" +
+          '<div class="materialien">' + knopf("simulation", {html: s.html}, "Simulation starten", "Missionen und Quiz") +
+          (d.training && s.welt ? knopf("extra", {html: d.training.html + "#/welt/" + s.welt}, "Zum Prüfungstrainer", "Welt " + s.welt) : "") +
+          "</div></div>";
+      }).join("");
+      document.getElementById("pruefungssimulationen").hidden = false;
+    }
+    // Rubrik Labor: Aufbau-Simulationen und Lernsimulationen (mit Laborheft für den echten Versuch)
+    if (simAufbau.length || simulationen.length) {
+      document.getElementById("laborsimulation-karten").innerHTML = simAufbau.map(function (s) {
+        return '<div class="karte"><div><h3>' + esc(s.titel) + "</h3>" +
+          (s.dauer ? '<div class="woche-meta">' + esc(s.dauer) + "</div>" : "") + "</div>" +
+          '<div class="materialien">' + knopf("simulation", {html: s.html}, "Simulation starten", "bis zur Laborfreigabe") + "</div></div>";
+      }).join("") + simulationen.map(function (s) {
         var meta = [s.untertitel, s.dauer].filter(Boolean).join(" · ");
         return '<div class="karte"><div><h3>' + esc(s.titel) + "</h3>" +
           (meta ? '<div class="woche-meta">' + esc(meta) + "</div>" : "") + "</div>" +
@@ -959,7 +1008,7 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
           knopf("simulation", s.simulation, "Simulation starten", "iPad & Handy") +
           knopf("laborheft", s.laborheft, "Laborheft", "für den echten Versuch") + "</div></div>";
       }).join("");
-      document.getElementById("simulationen").hidden = false;
+      document.getElementById("laborsimulationen").hidden = false;
     }
     // Praktikum: Lernabenteuer zum Versuch (volle Seite), Versuchsauswertung (PDF mit Lösung), Planung
     if (praktikum.length || praktikumMaterial.length) {

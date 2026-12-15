@@ -56,11 +56,47 @@
   .haken span.ja { background: var(--gut-weich); color: var(--gut); }
 
   /* Schritte */
-  .schritt { display: grid; grid-template-columns: 36px 1fr; gap: 10px; }
-  .schritt + .schritt { border-top: 1px solid var(--rand); margin-top: 16px; padding-top: 14px; }
-  .nr { width: 32px; height: 32px; border-radius: 50%; background: var(--akzent); color: var(--flaeche); font-weight: 700;
+  details.schritt { border: 0; border-radius: 0; padding: 0; margin: 0; background: none; }
+  details.schritt + details.schritt, details + details.schritt, details.schritt + details { border-top: 1px solid var(--rand); margin-top: 14px; padding-top: 10px; }
+  details.schritt > summary { display: flex; align-items: center; gap: 10px; list-style: none; padding: 4px 0; }
+  details.schritt > summary::-webkit-details-marker { display: none; }
+  details.schritt > summary::after { content: "▾"; margin-left: auto; color: var(--leise); font-size: 1.1rem; transition: none; }
+  details.schritt:not([open]) > summary::after { content: "▸"; }
+  details.schritt[open] > summary { border-bottom: 0; margin-bottom: 0; }
+  details.schritt > .inhalt { padding: 2px 0 4px 42px; }
+  details.schritt.fertig:not([open]) > summary h3 { color: var(--leise); }
+  .nr { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--akzent); color: var(--flaeche); font-weight: 700;
     display: flex; align-items: center; justify-content: center; }
-  .schritt h3 { margin: 4px 0 6px; font-size: 1.15rem; }
+  .schritt.fertig .nr { background: var(--gut); }
+  .schritt h3 { margin: 0; font-size: 1.15rem; }
+  @media (max-width: 420px) { details.schritt > .inhalt { padding-left: 0; } }
+
+  /* Ablaufbild */
+  details.ablauf { background: var(--flaeche); border-radius: 16px; padding: 4px 16px; margin: 8px 0 0; }
+  .ablauf-bild { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin: 8px 0 4px; text-align: center; }
+  .ablauf-zone { grid-row: 1; font-size: 0.72rem; font-weight: 700; color: var(--leise); text-transform: uppercase; letter-spacing: .03em; padding-bottom: 4px; }
+  .ablauf-zone.ki { color: var(--warn); }
+  .station { grid-row: 2; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; position: relative; font-size: 0.8rem; line-height: 1.25; }
+  .station.ki { background: var(--warn-weich); border-radius: 14px; }
+  .station .kreis { width: 46px; height: 46px; border-radius: 50%; background: var(--akzent-weich); color: var(--akzent); display: flex; align-items: center; justify-content: center; position: relative; }
+  .station.ki .kreis { background: var(--flaeche); color: var(--warn); }
+  .station .kreis svg { width: 26px; height: 26px; }
+  .station .stufe { position: absolute; top: -4px; right: -6px; width: 20px; height: 20px; border-radius: 50%; background: var(--akzent); color: var(--flaeche); font-size: 0.72rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .station.pfeil::after { content: ""; position: absolute; top: 30px; right: -5px; border: 6px solid transparent; border-left: 8px solid var(--leise); border-right: 0; }
+  .ablauf-zurueck { grid-row: 3; grid-column: 3 / 6; display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--leise); padding: 2px 4px 0; }
+  .ablauf-zurueck svg { flex: none; width: 100%; max-width: 190px; height: 26px; display: block; }
+  .ablauf-zurueck-text { grid-row: 4; grid-column: 2 / 6; font-size: 0.8rem; color: var(--leise); text-align: center; }
+
+  /* Musterseite und Muster-Einträge */
+  .muster { display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+  .handy { width: 150px; border: 3px solid var(--text); border-radius: 18px; padding: 12px 10px; background: #ffffff; color: #1c2230; font-size: 0.72rem; line-height: 1.3; text-align: left; }
+  .handy .titel { font-weight: 700; font-size: 0.8rem; margin-bottom: 6px; }
+  .handy .ein { border: 1px solid #c9cfdc; border-radius: 6px; padding: 3px 6px; margin: 4px 0; color: #5a6377; }
+  .handy .tu { background: #2e59cf; color: #ffffff; border-radius: 6px; padding: 5px 6px; text-align: center; font-weight: 700; margin: 6px 0; }
+  .handy .erg { background: #e2f3e9; color: #1e7744; border-radius: 6px; padding: 5px 6px; font-weight: 700; }
+  .muster ol { margin: 0; padding-left: 20px; font-size: 0.85rem; color: var(--leise); text-align: left; max-width: 170px; }
+  .muster ol li { margin: 3px 0; }
+  .eintrag { background: var(--code); border-radius: 10px; padding: 8px 12px; margin: 6px 0; font-size: 0.95rem; }
 
   .knopf { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 8px 16px; border-radius: 12px;
     border: 1px solid var(--rand); background: var(--flaeche); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
@@ -82,7 +118,7 @@
   .farben { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 10px; }
   .farben button { width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--flaeche); outline: 2px solid var(--rand); cursor: pointer; }
   .farben button[aria-pressed="true"] { outline: 3px solid var(--text); }
-  .farben button.egal { background: var(--code); color: var(--leise); font-size: 0.75rem; font-weight: 700; }
+  .farben button.egal { background: var(--code); color: var(--leise); font: 700 0.72rem/1 system-ui, sans-serif; padding: 0; white-space: nowrap; }
   input.eigen, textarea { width: 100%; font: inherit; padding: 10px; border: 1px solid var(--rand); border-radius: 12px; background: var(--flaeche); color: var(--text); }
   textarea.prompt { min-height: 190px; font-size: 0.95rem; background: var(--code); }
   textarea.antwort { min-height: 90px; font: 0.85rem/1.4 ui-monospace, Menlo, Consolas, monospace; }
@@ -141,6 +177,22 @@
 <!-- ===================== Reiter: Etappe ===================== -->
 <main class="ansicht" id="ansicht-etappe">
   <div class="etappenwahl" id="etappenwahl" role="group" aria-label="Etappe wählen"></div>
+  <details class="ablauf" id="ablauf">
+    <summary>So läuft jede Etappe</summary>
+    <div class="ablauf-bild">
+      <div class="ablauf-zone" style="grid-column: 1 / 3">Werkstatt</div>
+      <div class="ablauf-zone ki" style="grid-column: 3">deine KI</div>
+      <div class="ablauf-zone" style="grid-column: 4 / 6">Werkstatt</div>
+      <div class="station pfeil"><span class="kreis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h3"/></svg><span class="stufe">1</span></span>selbst rechnen</div>
+      <div class="station pfeil"><span class="kreis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg><span class="stufe">2</span></span>Prompt kopieren</div>
+      <div class="station ki pfeil"><span class="kreis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span>einfügen, abschicken</div>
+      <div class="station pfeil"><span class="kreis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M12 9v7M9 13l3 3 3-3"/></svg><span class="stufe">3</span></span>Antwort einfügen</div>
+      <div class="station"><span class="kreis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 13l2.5 2.5L16 11"/></svg><span class="stufe">4</span></span>mit Zettel vergleichen</div>
+      <div class="ablauf-zurueck"><svg viewBox="0 0 200 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M168 2 C168 24, 32 24, 32 4"/><path d="M26 10 L32 3 L38 10"/></svg></div>
+      <div class="ablauf-zurueck-text">Stimmt etwas nicht? In Schritt 3 „Etwas ändern lassen“ tippen. Der neue Prompt geht wieder in die KI.</div>
+    </div>
+    <p class="leise">Werkstatt und KI sind zwei Fenster. Du kopierst Texte hin und her.</p>
+  </details>
   <div id="etappe"></div>
 </main>
 
@@ -180,16 +232,18 @@
     <p>Die KI schreibt den Code. Du entscheidest, was gebaut wird und wie es aussieht. Und du prüfst, ob es stimmt. Programmieren musst du nicht können.</p>
   </section>
   <section class="karte">
-    <h2>Vier Regeln</h2>
+    <h2>Fünf Regeln</h2>
     <ul class="kurz">
       <li><strong>Erst selbst rechnen.</strong> Wer zuerst von Hand rechnet, lernt mehr und erkennt die Fehler der KI.</li>
       <li><strong>Jede Seite prüfen.</strong> Vergleiche deine Seite mit deiner Rechnung auf dem Zettel.</li>
       <li><strong>Keine persönlichen Daten.</strong> Nur ein Spitzname. Keine echten Namen, keine Fotos von Personen, weder in der Seite noch im Chat.</li>
       <li><strong>Ehrlich notieren.</strong> Schreib auf, was die KI falsch gemacht hat. Gerade das zeigt, was du kannst.</li>
+      <li><strong>Alles erklären können.</strong> Im Gespräch am Ende darf deine Lehrkraft auf jede Stelle deiner Seite zeigen. Baue nur, was du erklären kannst.</li>
     </ul>
   </section>
   <section class="karte" id="bewertung">
     <h2>Bewertung</h2>
+    <p><strong>Bewertet wird, ob deine Seite stimmt und ob du sie prüfst und erklärst. Wie groß oder aufwendig sie ist, zählt nicht.</strong> Eine kleine Seite, die stimmt, bekommt alle Punkte.</p>
     <p>Je Etappe gibt es drei Häkchen, jedes zählt einen Punkt:</p>
     <table>
       <tbody>
@@ -200,14 +254,21 @@
     </table>
     <p>Es zählen deine besten 10 Etappen. Dazu kommen:</p>
     <ul class="kurz">
-      <li><strong>Gesamteindruck:</strong> Die Mappe läuft auf dem Handy, hat eine eigene Gestaltung und eigene Ideen. Pluspunkt, wenn du eine frühere Seite später verbessert hast.</li>
-      <li><strong>Gespräch am Ende</strong> (5 bis 10 Minuten): Du zeigst zwei Seiten und erklärst, wozu sie dienen. Du zeigst eine Formel im Code und erklärst sie. Du prüfst deine Seite mit einem Wert deiner Lehrkraft. Du nennst eine Grenze der KI an einem eigenen Beispiel.</li>
+      <li><strong>Gesamteindruck:</strong> Die Mappe läuft auf dem Handy. Stil und Farbe hast du bewusst gewählt, und sie passen zum Inhalt. Eigene Ideen stehen in deinem Prompt oder im Logbuch. Ob die Umsetzung aufwendig ist, spielt keine Rolle. Pluspunkt, wenn du eine frühere Seite später verbessert hast.</li>
+      <li><strong>Gespräch am Ende</strong> (5 bis 10 Minuten): Du zeigst zwei Seiten und erklärst, wozu sie dienen. Du erklärst eine Formel im Code und eine Stelle, die deine Lehrkraft auswählt. Du prüfst deine Seite mit einem Wert deiner Lehrkraft. Du nennst eine Grenze der KI an einem eigenen Beispiel.</li>
     </ul>
     <p class="leise">Wie stark die Teile zählen, sagt dir deine Lehrkraft vorher.</p>
   </section>
   <section class="karte">
     <h2>Welche KI?</h2>
-    <p>Alle drei gibt es kostenlos mit Konto. Du kopierst den Prompt aus der Werkstatt in den Chat und die Antwort zurück in die Werkstatt.</p>
+    <p>Alle vier gibt es kostenlos. Du kopierst den Prompt aus der Werkstatt in den Chat und die Antwort zurück in die Werkstatt. Welche KI du nimmst, ändert nichts an der Bewertung.</p>
+    <details><summary>duck.ai (ohne Konto)</summary>
+      <p><strong>Adresse:</strong> duck.ai</p>
+      <p><strong>Konto:</strong> nicht nötig. Du chattest anonym.</p>
+      <p><strong>Gratis:</strong> Du wählst zwischen mehreren kleineren Modellen. Die Zahl der Nachrichten am Tag ist begrenzt.</p>
+      <p><strong>Datenschutz:</strong> Laut Anbieter nutzt duck.ai deine Chats nicht zum Training. Frühere Chats speichert nur dein Gerät.</p>
+      <p><strong>Tipp:</strong> Lange Antworten brechen hier eher ab. Halte deine Seite klein. Bricht der Code ab, schreib: „Gib mir die komplette Datei noch einmal, diesmal kürzer.“</p>
+    </details>
     <details><summary>ChatGPT</summary>
       <p><strong>Adresse:</strong> chatgpt.com</p>
       <p><strong>Alter:</strong> ab 13 Jahren, unter 18 nur mit Zustimmung der Eltern</p>
@@ -226,7 +287,7 @@
       <p><strong>Gratis:</strong> Die Zahl der Nachrichten ist begrenzt. Danach musst du einige Stunden warten.</p>
       <p><strong>Datenschutz:</strong> In den Einstellungen unter „Datenschutz“ kannst du das Training mit deinen Chats ausschalten.</p>
     </details>
-    <p class="leise">Stand November 2026. Die Anbieter ändern ihre Seiten oft.</p>
+    <p class="leise">Stand Dezember 2026. Die Anbieter ändern ihre Seiten oft.</p>
   </section>
   <section class="karte">
     <h2>Wenn etwas nicht klappt</h2>
@@ -241,7 +302,7 @@
     <details><summary>Ich habe das Nachrichtenlimit erreicht.</summary>
       <p>Mach später weiter oder nimm eine andere KI. Mit dem Häkchen „Neuer Chat“ versteht jede KI deine Seite.</p></details>
     <details><summary>Muss ich den Code verstehen?</summary>
-      <p>Nicht jede Zeile. Du solltest aber zeigen können, wo deine Formel steht und was sie rechnet. Dafür gibt es in Schritt 3 den Knopf „Formel erklären“.</p></details>
+      <p>Nicht jede Zeile auswendig. Du solltest aber zu jeder Stelle sagen können, wozu sie da ist. Deine Formel musst du erklären können. Halte deine Seite deshalb klein. In Schritt 3 hilft der Knopf „Formel erklären“.</p></details>
   </section>
   <section class="karte">
     <h2>Werkzeugmesse</h2>
@@ -331,8 +392,10 @@
     "1. Alles steht in einer einzigen HTML-Datei mit CSS und JavaScript. Nichts aus dem Internet laden, keine Bilder von außen.",
     "2. Die Seite ist auf Handy und iPad gut bedienbar: große Knöpfe, Schrift mindestens 16 px, nichts ragt über den Rand.",
     "3. Steckt eine Rechnung in der Seite, kommt sie in eine eigene JavaScript-Funktion mit einem kurzen Kommentar, was sie rechnet.",
-    "4. Nutze nur Inhalte aus dem Thema oben. Bist du dir bei einer Angabe unsicher, schreib es dazu."
+    "4. Nutze nur Inhalte aus dem Thema oben. Bist du dir bei einer Angabe unsicher, schreib es dazu.",
+    "5. Halte die Seite klein: eine Aufgabe, höchstens etwa 200 Zeilen Code."
   ].join("\n");
+  var GROSS = 300;
   var ENDE = "Gib mir die komplette Datei von <!DOCTYPE html> bis </html> zurück.";
 
   function wahl(nr) { var k = String(nr); if (!S.wahl[k]) S.wahl[k] = { idee: null, eigen: "" }; return S.wahl[k]; }
@@ -486,6 +549,42 @@
     return true;
   }
 
+  /* ---------- Schritte nacheinander ---------- */
+  var SCHRITTE = ["Erst selbst rechnen", "Bauen lassen", "Antwort einfügen und ansehen", "Prüfen und notieren"];
+  function schrittHtml(n, inhalt) {
+    return '<details class="schritt" id="schritt-' + n + '"><summary><span class="nr">' + n + "</span><h3>" + SCHRITTE[n - 1] + "</h3></summary>" +
+      '<div class="inhalt">' + inhalt + "</div></details>";
+  }
+  function schrittStand(nr) {
+    var st = status(nr), s = S.seiten[String(nr)], w = wahl(nr);
+    var kopiert = !!(s && s.notiz.prompt), gebaut = st.gebaut;
+    var f1 = !!w.selbst || kopiert || gebaut;
+    return { fertig: [f1, gebaut, gebaut, st.geprueft && st.kicheck], offen: [!f1, f1 && !gebaut, f1 && (kopiert || gebaut), gebaut] };
+  }
+  // Ohne Angabe: Häkchen an den Schritten erneuern. Mit oeffne (z. B. {1: false, 2: true}): diese Schritte auf- oder zuklappen.
+  function schritte(oeffne) {
+    var stand = schrittStand(aktuell);
+    for (var n = 1; n <= 4; n++) {
+      var d = $("schritt-" + n);
+      if (!d) continue;
+      d.classList.toggle("fertig", stand.fertig[n - 1]);
+      d.querySelector(".nr").textContent = stand.fertig[n - 1] ? "✔" : String(n);
+      if (oeffne && n in oeffne) d.open = oeffne[n];
+    }
+  }
+  function musterSeite(et) {
+    return '<div class="leer" id="leer"><p>Hier erscheint deine Seite. Zum Beispiel so:</p><div class="muster">' +
+      '<div class="handy" aria-hidden="true"><div class="titel">' + esc(et.werkzeug || "Meine Seite") + "</div>" +
+      '<div class="ein">Wert 1: 24</div><div class="ein">Wert 2: 40</div><div class="tu">Berechnen</div><div class="erg">Ergebnis: 0,6</div></div>' +
+      "<ol><li>Überschrift</li><li>Eingabefelder</li><li>ein Knopf</li><li>das Ergebnis</li></ol></div>" +
+      '<p class="leise">Klein und klar reicht. Größe bringt keine Extrapunkte.</p></div>';
+  }
+  var MUSTER_EINTRAG = "<details><summary>Muster: So sieht ein guter Eintrag aus</summary>" +
+    '<p class="leise">Beispiel aus einem Rechner für die Geschwindigkeit</p>' +
+    '<p><strong>Meine Probe</strong></p><p class="eintrag">Ich habe 120 m und 8 s eingegeben. Die Seite zeigt 15 m/s. Auf meinem Zettel steht auch 15 m/s.</p>' +
+    '<p><strong>KI-Check</strong></p><p class="eintrag">Die KI hat zuerst 8 Minuten statt 8 Sekunden genommen und 0,25 m/s angezeigt. Ich habe es gemerkt, weil auf meinem Zettel 15 m/s steht. Mit „Fehler beheben“ stimmt es jetzt.</p>' +
+    '<p class="eintrag">Wenn alles stimmte: Ich habe zusätzlich 0 s eingegeben. Die Seite zeigt dann einen Hinweis statt einer Zahl. Daran sehe ich, dass sie den Sonderfall kennt.</p></details>';
+
   function zeigeEtappe() {
     var et = etappeNr(aktuell);
     if (!et) { $("etappe").innerHTML = '<p class="karte">Noch keine Etappe.</p>'; return; }
@@ -499,34 +598,34 @@
 
     h += '<section class="karte">';
     // Schritt 1
-    h += '<div class="schritt"><span class="nr">1</span><div><h3>Erst selbst rechnen</h3><p>' + esc(et.erst_selbst) + "</p>" +
-      '<p class="leise">Auf einen Zettel. Diese Werte brauchst du in Schritt 4.</p></div></div>';
+    h += schrittHtml(1, "<p>" + esc(et.erst_selbst) + "</p>" +
+      '<p class="leise">Auf einen Zettel. Diese Werte brauchst du in Schritt 4.</p>' +
+      '<div class="knoepfe"><button type="button" class="knopf haupt" data-tu="selbst-fertig">Gerechnet, weiter zu Schritt 2</button></div>');
     // Schritt 2
     if (altHier && altDa()) h += '<details><summary>Trotzdem neu bauen (Schritt 2 und 3)</summary>';
-    h += '<div class="schritt"><span class="nr">2</span><div><h3>Bauen lassen</h3>';
-    if (et.art === "gefuehrt") h += "<p>Du baust: <strong>" + esc(et.werkzeug) + "</strong></p>";
-    else h += ideenHtml(et);
-    h += stilHtml();
-    h += '<p><strong>Dein Prompt</strong> <span class="leise">Ersetze alles in [eckigen Klammern] direkt hier im Feld.</span></p>' +
+    var h2 = "";
+    if (et.art === "gefuehrt") h2 += "<p>Du baust: <strong>" + esc(et.werkzeug) + "</strong></p>";
+    else h2 += ideenHtml(et);
+    h2 += stilHtml();
+    h2 += '<p><strong>Dein Prompt</strong> <span class="leise">Ersetze alles in [eckigen Klammern] direkt hier im Feld.</span></p>' +
       '<textarea class="prompt" id="prompt" aria-label="Prompt für die KI"></textarea>' +
       '<div class="knoepfe"><button type="button" class="knopf haupt" data-tu="prompt-kopieren">Prompt kopieren</button></div>' +
       '<p class="meldung" id="prompt-meldung" role="status"></p>' +
-      '<p class="leise">Öffne deine KI in einem neuen Chat, füge den Prompt ein und schick ihn ab.</p>';
+      '<p class="leise">Füge ihn in einem neuen Chat deiner KI ein.</p>';
     if (et.art === "gefuehrt" && et.anregungen && et.anregungen.length) {
-      h += "<details><summary>Ideen zum Weiterbauen</summary><ul class=\"kurz\">" + et.anregungen.map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("") +
+      h2 += "<details><summary>Ideen zum Weiterbauen</summary><ul class=\"kurz\">" + et.anregungen.map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("") +
         "</ul><p class=\"leise\">Wünsche dir das in Schritt 3 mit „Eigener Wunsch“.</p></details>";
     }
-    h += "</div></div>";
+    h += schrittHtml(2, h2);
     // Schritt 3
-    h += '<div class="schritt"><span class="nr">3</span><div><h3>Antwort einfügen und ansehen</h3>' +
-      '<p>Kopiere die ganze Antwort der KI und füge sie hier ein. Text vor und nach dem Code entfernt die Werkstatt selbst.</p>' +
+    h += schrittHtml(3, '<p>Kopiere die ganze Antwort der KI und füge sie hier ein. Text um den Code herum stört nicht.</p>' +
       '<textarea class="antwort" id="antwort" placeholder="Antwort der KI hier einfügen" aria-label="Antwort der KI"></textarea>' +
       '<div class="knoepfe"><button type="button" class="knopf haupt" data-tu="einfuegen">Aus Zwischenablage einfügen</button></div>' +
       '<p id="meldung" role="status"></p>' +
       '<div id="fehlerbox" class="fehler" hidden></div>' +
       '<div class="vorschau-rahmen" id="vorschau-rahmen">' +
       '<div class="vollbild-leiste"><button type="button" class="knopf klein" data-tu="vollbild-aus">Schließen</button></div>' +
-      (s.code ? "" : '<div class="leer" id="leer">Hier erscheint deine Seite.</div>') +
+      (s.code ? "" : musterSeite(et)) +
       '<iframe class="vorschau" id="vorschau" title="Vorschau deiner Seite" sandbox="allow-scripts allow-modals"' + (s.code ? "" : " hidden") + "></iframe></div>" +
       '<div class="knoepfe" id="seite-knoepfe"' + (s.code ? "" : " hidden") + '>' +
       '<button type="button" class="knopf klein" data-tu="vollbild">Groß ansehen</button>' +
@@ -537,16 +636,14 @@
       '<div id="aender-feld" hidden><textarea class="prompt" id="aender-prompt" aria-label="Änderungs-Prompt"></textarea>' +
       '<label class="haken-feld"><input type="checkbox" id="neuer-chat"> Neuer Chat: meine Seite an den Prompt anhängen</label>' +
       '<div class="knoepfe"><button type="button" class="knopf haupt" data-tu="aender-kopieren">Änderung kopieren</button></div>' +
-      '<p class="leise">Schick den Prompt im selben Chat ab und füge die Antwort oben wieder ein.</p></div></div>' +
-      "</div></div>";
+      '<p class="leise">Schick den Prompt im selben Chat ab und füge die Antwort oben wieder ein.</p></div></div>');
     if (altHier && altDa()) h += "</details>";
     // Schritt 4
-    h += '<div class="schritt"><span class="nr">4</span><div><h3>Prüfen und notieren</h3>' +
-      "<p>Probiere deine Seite mit den Werten vom Zettel aus.</p>" +
+    h += schrittHtml(4, "<p>Probiere deine Seite mit den Werten vom Zettel aus.</p>" +
       (altHier && altDa() ? '<p class="leise">Aus der alten Mappe kannst du die Tests aus dem Testfeld und die Einträge aus dem Protokoll übernehmen.</p>' : "") +
       "<details><summary>Ergebnis zum Vergleich aufdecken</summary><p>" + esc(et.probe) + "</p>" +
       '<p class="leise">Baust du etwas ohne Rechnung, prüfst du jede Aussage deiner Seite am Skript.</p></details>' +
-      '<details><summary>Achtung, KI-Falle</summary><p>' + esc(et.ki_falle) + "</p></details>" +
+      '<details><summary>Achtung, KI-Falle</summary><p>' + esc(et.ki_falle) + "</p></details>" + MUSTER_EINTRAG +
       '<label class="feld" for="n-probe">Meine Probe</label>' +
       '<textarea id="n-probe" rows="3" placeholder="Ich habe … eingegeben. Die Seite zeigt … Auf meinem Zettel steht …">' + esc(s.notiz.probe) + "</textarea>" +
       '<label class="haken-feld"><input type="checkbox" id="n-ok"' + (s.notiz.ok ? " checked" : "") + "> Meine Seite stimmt jetzt mit meinem Zettel überein.</label>" +
@@ -555,20 +652,23 @@
       '<label class="feld" for="n-prompt">Mein wichtigster Prompt <span class="leise">(füllt sich beim Kopieren selbst)</span></label>' +
       '<textarea id="n-prompt" rows="3">' + esc(s.notiz.prompt) + "</textarea>" +
       '<div id="haken-unten">' + hakenHtml(et.nr) + "</div>" +
-      '<div class="knoepfe"><button type="button" class="knopf haupt" data-tu="speichern">Mappe speichern</button></div>' +
-      "</div></div>";
+      '<div class="knoepfe"><button type="button" class="knopf haupt" data-tu="speichern">Mappe speichern</button></div>');
     h += "</section>";
 
     // Mehr Freiheit
     h += '<details class="karte"><summary>Mehr Freiheit für Profis</summary><ul class="kurz">' +
       "<li>Schreib deinen Prompt selbst. Nenne Eingabe, Ausgabe mit Einheit, Formel und Aussehen.</li>" +
       "<li>Lass die KI ein Testfeld einbauen: „Baue unten auf meiner Seite ein Testfeld ein. Es ruft meine Rechenfunktionen mit diesen Werten auf und zeigt grün oder rot: [Funktion mit Eingabe] soll [dein Ergebnis von Hand] ergeben.“</li>" +
-      "<li>Bearbeite den Code selbst und übernimm ihn mit dem Knopf unten.</li></ul>" +
+      "<li>Bearbeite den Code selbst und übernimm ihn mit dem Knopf unten.</li>" +
+      "<li>Größere Seiten bringen keine Extrapunkte. Im Gespräch musst du jede Stelle erklären können.</li></ul>" +
       '<textarea class="code" id="code" spellcheck="false" aria-label="Code deiner Seite">' + esc(s.code) + "</textarea>" +
       '<div class="knoepfe"><button type="button" class="knopf" data-tu="code-uebernehmen">Code übernehmen</button></div></details>';
 
     $("etappe").innerHTML = h;
     $("prompt").value = bauPrompt(et);
+    var stand = schrittStand(et.nr), auf = {};
+    for (var n = 1; n <= 4; n++) auf[n] = stand.offen[n - 1];
+    schritte(auf);
     if (s.code) zeigeVorschau(s.code);
     etappenwahl();
   }
@@ -577,6 +677,7 @@
     var a = $("haken-oben"), b = $("haken-unten");
     if (a) a.innerHTML = hakenHtml(aktuell);
     if (b) b.innerHTML = hakenHtml(aktuell);
+    schritte();
   }
   function melde(t) { var m = $("meldung"); if (m) m.textContent = t; }
 
@@ -609,8 +710,10 @@
     var c = $("code"); if (c && quelle !== "code") c.value = code;
     var zeilen = code.split("\n").length;
     var warn = klein.indexOf("</html>") < 0 ? " Achtung: Am Ende fehlt </html>. Die Antwort ist wohl abgebrochen." : "";
-    melde("Übernommen: Seite mit " + zeilen + " Zeilen." + warn);
+    var gross = !warn && zeilen > GROSS ? " Die Seite ist groß. Eine kleinere Seite ist leichter zu prüfen und zu erklären. Größe bringt keine Extrapunkte." : "";
+    melde("Übernommen: Seite mit " + zeilen + " Zeilen." + warn + gross);
     aktualisiereHaken();
+    schritte({ 1: false, 2: false, 3: true, 4: true });
     etappenwahl();
     return true;
   }
@@ -688,10 +791,15 @@
     }
     if (b.hasAttribute("data-aendern")) { aenderAnzeigen(b.getAttribute("data-aendern")); return; }
     var tu = b.getAttribute("data-tu");
-    if (tu === "prompt-kopieren") {
+    if (tu === "selbst-fertig") {
+      wahl(aktuell).selbst = true; sichere();
+      schritte({ 1: false, 2: true });
+      $("schritt-2").scrollIntoView({ block: "start" });
+    } else if (tu === "prompt-kopieren") {
       var p = $("prompt").value;
       kopiere(p, b);
       merkePrompt(p);
+      schritte({ 1: false, 3: true });
       $("prompt-meldung").textContent = /\[[^\]]+\]/.test(p) ? "Kopiert. Achtung: Im Prompt stehen noch [eckige Klammern]. Ersetze sie, bevor du ihn abschickst." : "";
     } else if (tu === "aender-kopieren") {
       var a = $("aender-prompt").value;
@@ -902,6 +1010,9 @@
   }
   window.addEventListener("hashchange", ausAdresse);
 
+  var ablauf = $("ablauf");
+  ablauf.open = !S.ablaufZu;
+  ablauf.addEventListener("toggle", function () { S.ablaufZu = !ablauf.open; sichere(); });
   zeigeEtappe();
   ausAdresse();
   zeigeSicherHinweis();
