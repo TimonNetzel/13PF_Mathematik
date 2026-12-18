@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOL-Fahrplan</title>
+<style>
+:root {
+  --seite: #f5f6f8; --flaeche: #ffffff; --tinte: #18212b; --leise: #5b6672;
+  --linie: #e0e4e9; --akzent: #1f4f73; --akzent-weich: #e6eef5;
+  --h1: #1d5fd1; --h1w: #e8f0fd;
+  --h2: #9a5a06; --h2w: #fcf1df;
+  --h3: #12784a; --h3w: #e2f4ea;
+  --k1: #1d5fd1; --k2: #7340c9; --k3: #9a5a06; --k4: #12784a; --k5: #b42318;
+  --warn: #b42318; --warnw: #fdecea;
+  --schatten: 0 1px 2px rgba(16,24,40,.05), 0 4px 14px rgba(16,24,40,.07);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --seite: #0f141a; --flaeche: #171e26; --tinte: #e8edf2; --leise: #9aa6b2;
+    --linie: #29333e; --akzent: #8cc1ea; --akzent-weich: #1c2d3b;
+    --h1: #8ab4ff; --h1w: #1a2a45; --h2: #f0b35c; --h2w: #33260f; --h3: #6fd3a0; --h3w: #13301f;
+    --k1: #8ab4ff; --k2: #c3a4f5; --k3: #f0b35c; --k4: #6fd3a0; --k5: #f39189;
+    --warn: #f39189; --warnw: #3a1a17; --schatten: none;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--seite); color: var(--tinte); line-height: 1.5; }
+a { color: var(--akzent); }
+button { font: inherit; cursor: pointer; }
+[hidden] { display: none !important; }
+
+.kopf { max-width: 1000px; margin: 0 auto; padding: 28px 20px 8px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+.kopf .zurueck { font-size: .95rem; text-decoration: none; margin-right: 14px; }
+.kopf h1 { margin: 6px 0 2px; font-size: clamp(1.6rem, 4vw, 2.3rem); line-height: 1.15; }
+.kopf p { margin: 0; color: var(--leise); }
+.start { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 12px 22px; background: var(--akzent); color: var(--flaeche); font-weight: 650; font-size: 1.05rem; box-shadow: var(--schatten); }
+.start:hover { filter: brightness(1.08); }
+
+.reiter { max-width: 1000px; margin: 8px auto 0; padding: 0 20px; display: flex; gap: 8px; }
+.reiter button { border: 1px solid var(--linie); background: var(--flaeche); color: var(--tinte); border-radius: 999px; padding: 8px 16px; font-weight: 600; }
+.reiter button[aria-selected="true"] { background: var(--akzent); color: var(--flaeche); border-color: var(--akzent); }
+
+main { max-width: 1000px; margin: 0 auto; padding: 8px 20px 40px; }
+
+/* Zeitleiste */
+.strecke { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 10px; align-items: stretch; margin-top: 14px; }
+.strecke a, .strecke .ziel { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: 14px; background: var(--w); color: var(--f); text-decoration: none; font-weight: 650; position: relative; }
+.strecke a small, .strecke .ziel small { color: var(--leise); font-weight: 500; }
+.strecke .ico { font-size: 1.6rem; line-height: 1; }
+.strecke a::after { content: "→"; position: absolute; right: -10px; top: 50%; transform: translate(50%, -50%); color: var(--leise); font-weight: 400; }
+.strecke .ziel { --f: var(--akzent); --w: var(--akzent-weich); justify-content: center; text-align: center; }
+
+/* Karten */
+.karte { background: var(--flaeche); border-radius: 18px; box-shadow: var(--schatten); border: 1px solid var(--linie); margin-top: 18px; overflow: hidden; display: grid; grid-template-columns: 8px 1fr; scroll-margin-top: 16px; }
+.karte::before { content: ""; background: var(--f); }
+.karte-innen { padding: 20px 24px 22px; }
+.nr { font-size: .85rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--f); }
+.karte h2 { margin: 2px 0 4px; font-size: 1.45rem; display: flex; gap: 10px; align-items: center; }
+.frage { margin: 0 0 10px; font-size: 1.1rem; color: var(--leise); font-style: italic; }
+.abzeichen { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+.abzeichen a { font-size: .85rem; padding: 3px 10px; border-radius: 999px; border: 1.5px solid var(--c); color: var(--c); text-decoration: none; font-weight: 600; }
+.balken { display: flex; height: 40px; border-radius: 10px; overflow: hidden; margin: 6px 0 4px; gap: 2px; }
+.balken div { background: var(--w); color: var(--f); font-size: .8rem; font-weight: 650; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 4px; line-height: 1.1; }
+.balken div:nth-child(even) { filter: brightness(.95); }
+.skala { display: flex; justify-content: space-between; font-size: .75rem; color: var(--leise); margin-bottom: 12px; }
+.phasen { display: grid; gap: 8px; }
+.phase { display: grid; grid-template-columns: 76px 1fr; gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--seite); }
+.phase .zeit { font-weight: 700; color: var(--f); font-variant-numeric: tabular-nums; }
+.phase b { display: block; }
+.zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.kasten { padding: 12px 14px; border-radius: 12px; background: var(--w); }
+.kasten h3 { margin: 0 0 4px; font-size: 1rem; color: var(--f); }
+.kasten ul { margin: 0; padding-left: 1.2em; }
+.kasten li { margin: 3px 0; }
+.fallen { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.falle { padding: 12px 14px; border-radius: 12px; background: var(--warnw); }
+.falle b { color: var(--warn); display: block; }
+.liste { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+.liste li { display: flex; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--seite); }
+.liste li b { color: var(--f); min-width: 90px; }
+
+/* Lehrkraft */
+.lk-hinweis { background: var(--akzent-weich); border-radius: 14px; padding: 12px 16px; margin-top: 14px; }
+table.ablauf { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: .95rem; }
+table.ablauf th, table.ablauf td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--linie); }
+table.ablauf th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--leise); }
+table.ablauf td.min { font-weight: 700; color: var(--f); white-space: nowrap; font-variant-numeric: tabular-nums; }
+table.ablauf tr.jetzt td { background: var(--w); }
+.signal { display: inline-block; font-size: .8rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--f); color: var(--flaeche); margin: 2px 4px 2px 0; }
+.einaus { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.uhr { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 12px; border-radius: 12px; border: 1.5px dashed var(--f); }
+.uhr button { border: 0; border-radius: 999px; padding: 6px 14px; background: var(--f); color: var(--flaeche); font-weight: 650; }
+.uhr .stand { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1.2rem; }
+.uhr .naechstes { color: var(--leise); }
+.extra { background: var(--akzent-weich); border-radius: 18px; padding: 20px 24px; margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.extra h2 { margin: 0 0 6px; font-size: 1.2rem; }
+.extra ul { margin: 0; padding-left: 1.2em; }
+.fuss { text-align: center; color: var(--leise); font-size: .85rem; margin-top: 28px; }
+.fuss button { border: 0; background: transparent; color: var(--leise); text-decoration: underline; padding: 0; }
+.anmelden { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px; }
+.anmelden input { font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--linie); background: var(--flaeche); color: var(--tinte); }
+.anmelden button { border: 1px solid var(--linie); background: var(--flaeche); color: var(--tinte); border-radius: 8px; padding: 6px 12px; text-decoration: none; }
+
+/* Präsentation */
+.folien { position: fixed; inset: 0; background: var(--seite); z-index: 10; display: none; flex-direction: column; }
+.folien.an { display: flex; }
+.folie { flex: 1; min-height: 0; display: none; align-items: center; justify-content: center; padding: 4vh 6vw 2vh; overflow: auto; }
+.folie.an { display: flex; animation: rein .35s ease; }
+@keyframes rein { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .folie.an { animation: none; } }
+.folie-innen { width: min(1100px, 100%); font-size: clamp(.85rem, 1.45vw, 1.12rem); }
+.folie h2 { font-size: 2.1em; margin: .1em 0 .1em; line-height: 1.1; display: flex; gap: .35em; align-items: center; }
+.folie .extra h2, .folie .kasten h3 { font-size: 1.1em; }
+.folie .phase { grid-template-columns: 5em 1fr; padding: .35em .7em; }
+.folie .phase b { display: inline; margin-right: .4em; }
+.folie .phasen { gap: 4px; }
+.folie .balken { height: 2.2em; }
+.titel-folie { text-align: center; }
+.titel-folie h2 { justify-content: center; font-size: 2.6em; }
+.leiste { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px 14px; }
+.leiste button { border: 1px solid var(--linie); background: var(--flaeche); color: var(--tinte); border-radius: 999px; padding: 8px 16px; }
+.leiste button:disabled { opacity: .35; cursor: default; }
+.punkte { display: flex; gap: 8px; }
+.punkte span { width: 10px; height: 10px; border-radius: 50%; background: var(--linie); }
+.punkte span.an { background: var(--akzent); transform: scale(1.3); }
+.schliessen { position: absolute; top: 12px; right: 14px; border: 0; background: transparent; color: var(--leise); font-size: 1.6rem; z-index: 2; }
+body.praes { overflow: hidden; }
+
+@media (max-width: 720px) {
+  .strecke { grid-template-columns: 1fr; }
+  .strecke a::after { content: "↓"; right: 50%; top: auto; bottom: -12px; transform: translateX(50%); }
+  .zwei, .fallen, .einaus, .extra { grid-template-columns: 1fr; }
+  .phase { grid-template-columns: 1fr; gap: 2px; }
+  .balken div { font-size: 0; }
+  .start { width: 100%; justify-content: center; }
+  table.ablauf thead { display: none; }
+  table.ablauf, table.ablauf tbody, table.ablauf tr, table.ablauf td { display: block; width: 100%; }
+  table.ablauf tr { border-bottom: 1px solid var(--linie); padding: 6px 0; }
+  table.ablauf td { border: 0; padding: 2px 4px; }
+}
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body { background: #fff; font-size: 10pt; }
+  .start, .zurueck, .reiter, .folien, .fuss, .uhr { display: none !important; }
+  .karte { box-shadow: none; break-inside: avoid; margin-top: 8px; }
+  .karte-innen { padding: 10px 14px; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+
+<header class="kopf">
+  <div>
+    <a class="zurueck" href="../../index.html">← Zur Übersicht</a>
+    <a class="zurueck" href="../sol-kompass/index.html">🧭 Zum SOL-Kompass</a>
+    <h1>🚉 SOL-Fahrplan</h1>
+    <p>Drei Stunden, ein Ziel. So läuft jede SOL-Etappe ab.</p>
+  </div>
+  <button class="start" id="praes-start" type="button">▶ Präsentieren</button>
+</header>
+
+<nav class="reiter" id="reiter" role="tablist" hidden>
+  <button type="button" role="tab" aria-selected="true" data-ansicht="schueler">🎒 Für Schüler</button>
+  <button type="button" role="tab" aria-selected="false" data-ansicht="lk">🧑‍🏫 Für die Lehrkraft</button>
+</nav>
+
+<main>
+  <div id="schueler"></div>
+  <div id="lk" hidden></div>
+  <div class="fuss">
+    <p>SOL-Fahrplan für alle SOL-Etappen. Drucken mit Strg+P.</p>
+    <button type="button" id="lk-knopf">⚙️ Lehrkraft</button>
+    <div class="anmelden" id="lk-form" hidden>
+      <input id="lk-code" type="password" autocomplete="off" placeholder="Lehrkraft-Code" aria-label="Lehrkraft-Code">
+      <button type="button" id="lk-ok">Anmelden</button>
+    </div>
+    <p id="lk-meldung" hidden></p>
+  </div>
+</main>
+
+<div class="folien" id="folien" role="dialog" aria-label="Präsentation SOL-Fahrplan">
+  <button class="schliessen" id="praes-ende" type="button" aria-label="Präsentation beenden">✕</button>
+  <div id="folien-inhalt" style="flex:1; display:flex; min-height:0;"></div>
+  <div class="leiste">
+    <button id="zurueck" type="button">← Zurück</button>
+    <div class="punkte" id="punkte"></div>
+    <button id="weiter" type="button">Weiter →</button>
+  </div>
+</div>
+
+<script>
+/* Lehrkraft-Zugang: ein Code für alle Seiten (Übersichtsseite, Lernabenteuer, Projekt-App).
+   Die Seiten enthalten nur den SHA-256-Fingerabdruck des Codes (CONFIG.codeHash), nie den Code selbst.
+   Der eingegebene Code wird im Browser unter 'lk-code' gemerkt (localStorage, gilt für alle Seiten desselben Ursprungs,
+   bei GitHub Pages also für alle Klassen-Repos). Abmelden löscht ihn wieder.
+   Einzige Quelle dieser Datei: .claude/skills/mint-lernabenteuer/assets/lk_zugang.js (wird von build_sim.py,
+   projekt_bauen.py und index_bauen.py eingebettet, nicht abschreiben).
+   Nacharbeitscode: je Klasse und Etappe ein eigener Code aus 8 Zeichen (z. B. „K7QM-2HXA“) für Schüler, die allein nacharbeiten.
+   Er entsteht aus dem Lehrkraft-Code, der Klasse und der Etappe (naCode). Die Übersichtsseite zeigt ihn nach der Anmeldung der
+   Lehrkraft. Das Lernabenteuer enthält nur seinen Fingerabdruck (naHash, CONFIG.nacharbeit.hash). Aus dem Nacharbeitscode lässt
+   sich der Lehrkraft-Code nicht zurückrechnen. Gegenstück in lk_zugang.py (gleiche Rechnung). */
+var LKZ=(function(){
+  var KEY='lk-code';
+  function norm(c){return String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+  function sha256(msg){
+    var K=[],i,j,n=2;
+    function frac(x){return((x-Math.floor(x))*4294967296)|0}
+    for(var c=0;K.length<64;n++){var p=true;for(i=2;i*i<=n;i++)if(n%i===0){p=false;break}if(p){K.push(frac(Math.cbrt(n)))}}
+    var H=[],m=2,cnt=0;for(;H.length<8;m++){var q=true;for(i=2;i*i<=m;i++)if(m%i===0){q=false;break}if(q)H.push(frac(Math.sqrt(m)))}
+    var b=[];for(i=0;i<msg.length;i++){var cp=msg.charCodeAt(i);if(cp<128)b.push(cp);else if(cp<2048)b.push(192|cp>>6,128|cp&63);else b.push(224|cp>>12,128|cp>>6&63,128|cp&63)}
+    var l=b.length*8;b.push(128);while(b.length%64!==56)b.push(0);
+    b.push(0,0,0,0,l>>>24&255,l>>>16&255,l>>>8&255,l&255);
+    var W=new Array(64);
+    for(var o=0;o<b.length;o+=64){
+      for(i=0;i<16;i++)W[i]=b[o+4*i]<<24|b[o+4*i+1]<<16|b[o+4*i+2]<<8|b[o+4*i+3];
+      for(i=16;i<64;i++){var a=W[i-15],d=W[i-2];
+        var s0=(a>>>7|a<<25)^(a>>>18|a<<14)^(a>>>3),s1=(d>>>17|d<<15)^(d>>>19|d<<13)^(d>>>10);
+        W[i]=(W[i-16]+s0+W[i-7]+s1)|0}
+      var h=H.slice();
+      for(i=0;i<64;i++){
+        var e=h[4],S1=(e>>>6|e<<26)^(e>>>11|e<<21)^(e>>>25|e<<7),ch=(e&h[5])^(~e&h[6]);
+        var t1=(h[7]+S1+ch+K[i]+W[i])|0,a2=h[0],S0=(a2>>>2|a2<<30)^(a2>>>13|a2<<19)^(a2>>>22|a2<<10);
+        var mj=(a2&h[1])^(a2&h[2])^(h[1]&h[2]),t2=(S0+mj)|0;
+        h=[(t1+t2)|0,h[0],h[1],h[2],(h[3]+t1)|0,h[4],h[5],h[6]]}
+      for(i=0;i<8;i++)H[i]=(H[i]+h[i])|0}
+    return H.map(function(x){return('00000000'+(x>>>0).toString(16)).slice(-8)}).join('')}
+  function hash(code){return sha256('lk1|'+norm(code))}
+  var NA_ZEICHEN='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // ohne 0, O, 1, I (verwechselbar)
+  /* Nacharbeitscode der Klasse für Etappe n, berechnet aus dem Lehrkraft-Code (nur auf dem Gerät der Lehrkraft) */
+  function naCode(lkCode,klasse,n){var h=sha256('na1|'+norm(lkCode)+'|'+norm(klasse)+'|'+Number(n)),c='';
+    for(var i=0;i<8;i++)c+=NA_ZEICHEN.charAt(parseInt(h.substr(2*i,2),16)%32);return c.slice(0,4)+'-'+c.slice(4)}
+  function naHash(code){return sha256('na2|'+norm(code))}
+  function naStimmt(eingabe,fingerabdruck){return !!fingerabdruck&&norm(eingabe).length===8&&naHash(eingabe)===fingerabdruck}
+  function gemerkt(){try{return localStorage.getItem(KEY)||''}catch(e){return ''}}
+  /* true, wenn der eingegebene Code zum Fingerabdruck passt */
+  function stimmt(eingabe,fingerabdruck){return !!fingerabdruck&&norm(eingabe).length>=8&&hash(eingabe)===fingerabdruck}
+  /* true, wenn auf diesem Gerät schon ein passender Code gemerkt ist */
+  function angemeldet(fingerabdruck){var g=gemerkt();return !!g&&stimmt(g,fingerabdruck)}
+  function merken(code){try{localStorage.setItem(KEY,norm(code))}catch(e){}}
+  function abmelden(){try{localStorage.removeItem(KEY)}catch(e){}}
+  return {norm:norm,hash:hash,naCode:naCode,naHash:naHash,naStimmt:naStimmt,stimmt:stimmt,angemeldet:angemeldet,merken:merken,abmelden:abmelden,gemerkt:gemerkt};
+})();
+
+var CODE_HASH = "1141535e2aedaa71c97fb7c7dbcbba25deae87e3978a4fe51841eb5c4210a191";
+
+var KOMPASS = {
+  orientieren: ["🧭 Orientieren", 1], planen: ["🗺️ Planen", 2], arbeiten: ["🛠️ Arbeiten", 3],
+  pruefen: ["✅ Prüfen", 4], reflektieren: ["🔁 Reflektieren", 5]
+};
+
+var STUNDEN = [
+  {
+    id: "entdecken", ico: "🔍", name: "Entdecken", farbe: 1,
+    frage: "Worum geht es, und welcher Weg passt zu mir?",
+    kompass: ["orientieren", "planen", "arbeiten"],
+    phasen: [
+      { name: "Auftakt", von: 0, bis: 7,
+        s: "Du siehst ein Problem aus dem Alltag. Du stimmst ab und findest mit deinem Partner zwei eigene Fragen." },
+      { name: "Selbstcheck", von: 7, bis: 12,
+        s: "Du schätzt dich vor jeder kurzen Aufgabe ein. Danach liest du deine Empfehlung." },
+      { name: "Lernweg", von: 12, bis: 35,
+        s: "Du wählst deine Route. Auf ein Signal arbeiten alle an der Kernaufgabe. Danach erklärt ihr euch eure Rechnung." },
+      { name: "Sicherung", von: 35, bis: 45,
+        s: "Ihr vergleicht mit dem Tafelbild. Du füllst deinen Merkkasten aus und wählst deinen Schwerpunkt für Stunde 2." }
+    ],
+    vorgehen: [
+      "Rate bei der Abstimmung mutig. Sie zählt nicht.",
+      "Schätze dich im Selbstcheck ehrlich ein. Er bestimmt nur deine Route, nicht deine Note.",
+      "Schreib den Merkkasten in eigenen Worten. Abschreiben hilft dir in Stunde 3 nicht."
+    ],
+    mit: ["Antwort auf das Problem", "Merkkasten", "Schwerpunkt für Stunde 2"]
+  },
+  {
+    id: "ueben", ico: "🏋️", name: "Üben", farbe: 2,
+    frage: "Wie werde ich bei meinem Schwerpunkt sicher?",
+    kompass: ["planen", "arbeiten", "pruefen"],
+    phasen: [
+      { name: "Plan prüfen", von: 0, bis: 3,
+        s: "Du liest deinen Plan. Du bleibst bei deinem Schwerpunkt oder wechselst mit einem Grund." },
+      { name: "Wahltraining", von: 3, bis: 28,
+        s: "Du übst deinen Schwerpunkt mit immer neuen Aufgaben. Bei der Zwischenbilanz zeigst du deinem Partner die wichtigste Zeile deiner Rechnung." },
+      { name: "Teamauftrag", von: 28, bis: 40,
+        s: "Jeder übernimmt eine Rolle und denkt zuerst allein. Danach rechnet ihr gemeinsam und beurteilt eine Aussage." },
+      { name: "Gegenprobe", von: 40, bis: 45,
+        s: "Du löst eine neue Aufgabe zu deinem Schwerpunkt ohne Hilfe." }
+    ],
+    vorgehen: [
+      "Hast du drei Aufgaben hintereinander richtig, wähle eine schwerere Stufe.",
+      "Nutze Tipps erst nach einem eigenen Versuch.",
+      "Mach die Gegenprobe wirklich ohne Hilfe. Nur dann weißt du, wo du stehst."
+    ],
+    mit: ["Gegenprobe gelöst", "eine offene Frage notiert"]
+  },
+  {
+    id: "anwenden", ico: "🎯", name: "Anwenden", farbe: 3,
+    frage: "Kann ich es allein, so wie in der Klausur?",
+    kompass: ["pruefen", "reflektieren"],
+    phasen: [
+      { name: "Abruf", von: 0, bis: 9,
+        s: "Du schreibst aus dem Kopf auf, was du weißt. Danach vergleichst du mit deinem Merkkasten." },
+      { name: "Klausurübung", von: 9, bis: 29,
+        s: "Du arbeitest 15 Minuten allein wie in der Klausur. Danach vergleichst du mit dem Erwartungshorizont." },
+      { name: "Einzelnachweis", von: 29, bis: 40,
+        s: "Du beurteilst eine Aussage allein. Du schreibst zuerst dein Urteil mit Beleg." },
+      { name: "Rückblick", von: 40, bis: 45,
+        s: "Was hat dir geholfen? Was übst du als Nächstes? Du speicherst dein Lernblatt." }
+    ],
+    vorgehen: [
+      "Lücken beim Abruf sind wertvoll. Jetzt weißt du, was du wiederholen musst.",
+      "Gib erst ab und vergleiche dann. Wer vorher spickt, lernt nichts über sich.",
+      "Beim Urteil gilt: erst die Rechnung als Beleg, dann der Satz, ob die Aussage stimmt."
+    ],
+    mit: ["Klausurübung mit Punkten", "Einzelnachweis", "Lernblatt gespeichert"]
+  }
+];
+
+var FALLEN = [
+  ["Immer die leichteste Route", "Du fühlst dich sicher, lernst aber nichts Neues. Wähle nach dem Selbstcheck, nicht nach Bequemlichkeit."],
+  ["Tipp zu früh aufgedeckt", "Ein Tipp ohne eigenen Versuch bleibt nicht hängen. Probiere zuerst ein paar Minuten selbst."],
+  ["Grün ohne Beleg", "Grün heißt: Ich kann es an einem eigenen Beispiel zeigen. Sonst ist es Gelb."],
+  ["Lernblatt erst am Ende", "Füll das Lernblatt in jeder Phase aus. In Stunde 3 brauchst du es als Spickzettel für den Kopf."]
+];
+
+/* Lehrkraft: Ablauf je Stunde */
+var LK = [
+  {
+    ein: "Problem oder Behauptung groß am Beamer zeigen. Abstimmung per Handzeichen. Den richtigen Wert noch nicht nennen.",
+    aus: "Jeder wählt seinen Schwerpunkt und begründet ihn mit einer Aufgabe von heute. Das ist die Brücke zu Stunde 2.",
+    zeilen: [
+      ["0–7", "Auftakt", "Plenum, dann zu zweit", "Abstimmen, danach zwei eigene Fragen je Paar sammeln. Die Abstimmung zählt nicht als Frage.", ["7: Selbstcheck"]],
+      ["7–12", "Selbstcheck", "allein", "Jeder arbeitet still. Keine Hilfe geben, nur zum Versuch ermutigen.", ["12: Route wählen"]],
+      ["12–35", "Lernweg", "allein, dann zu zweit", "Beraten, Gespräche für die Beobachtung nutzen. Bei Minute 20 das nächste Signal ankündigen.", ["22: alle zur Kernaufgabe", "30: Partnerwechsel"]],
+      ["35–45", "Sicherung", "Plenum, dann allein", "5 Min. Tafelbild aufdecken und Fachbegriffe benennen. 3 Min. Merkkasten, nicht vorgeben. 2 Min. Plan.", ["45: Schwerpunkt steht"]]
+    ]
+  },
+  {
+    ein: "Kurz an die Wahl aus Stunde 1 erinnern. Wer keinen Plan hat, nimmt den Vorschlag der App.",
+    aus: "Gegenprobe in Ruhe. Wer fertig ist, notiert eine offene Frage für Stunde 3.",
+    zeilen: [
+      ["0–3", "Plan prüfen", "allein", "Bleiben oder wechseln, aber mit Grund.", ["3: Training"]],
+      ["3–28", "Wahltraining", "allein", "Beraten. Neue oder schwere Schwerpunkte zuerst besuchen. Gespräche für die Beobachtung nutzen.", ["18: 3 Min. Zwischenbilanz zu zweit", "28: Team"]],
+      ["28–40", "Teamauftrag", "zu zweit oder zu dritt", "4 Min. Rolle allein, 8 Min. gemeinsam. Bei zwei Schülern übernimmt einer die dritte Rolle mit.", ["40: Gegenprobe"]],
+      ["40–45", "Gegenprobe", "allein", "Ruhe für die Einzelarbeit. Keine Hilfen.", ["45: offene Frage notiert"]]
+    ]
+  },
+  {
+    ein: "Ohne Begrüßungsrunde direkt mit dem Abruf starten. Erst 5 Min. ohne Hilfen, dann 4 Min. Vergleich mit dem Merkkasten.",
+    aus: "Zwei Rückmeldungen im Plenum. Lernblatt drucken oder als PDF sichern lassen.",
+    zeilen: [
+      ["0–9", "Abruf", "allein", "5 Min. aus dem Kopf, 4 Min. Vergleich mit dem Merkkasten.", ["9: Klausurübung"]],
+      ["9–29", "Klausurübung", "allein, dann Plenum", "15 Min. ohne Hilfen. Erst dann abgeben und vergleichen. Die Beurteilen-Aufgabe kurz im Plenum besprechen.", ["24: Abgeben und vergleichen"]],
+      ["29–40", "Einzelnachweis", "allein", "Ruhe. Erst Freitext mit Urteil und Beleg, dann prüft die App einmal.", ["40: Rückblick"]],
+      ["40–45", "Rückblick", "Plenum", "Was hat geholfen? Was übe ich als Nächstes? Zwei Schüler berichten.", ["45: Lernblatt gesichert"]]
+    ]
+  }
+];
+
+var LK_ALLGEMEIN =
+  '<section class="extra">' +
+  '<div><h2>📦 Vor der Stunde</h2><ul>' +
+  '<li>Beamer und SOL-App offen, Lehreransicht gewählt.</li>' +
+  '<li>Uhr in der App oder unten auf dieser Seite starten.</li>' +
+  '<li>Geräte geladen, Lernblatt bei allen geöffnet.</li>' +
+  '<li>Paare für die Partnerphasen festlegen.</li>' +
+  '</ul></div>' +
+  '<div><h2>👀 Beobachtung</h2><ul>' +
+  '<li>Zwei kurze Beobachtungen je Stunde in Gesprächen, die ohnehin stattfinden.</li>' +
+  '<li>Zeichen: + selbstständig begründet, ○ nach Rückfrage, − Ansatz unsicher.</li>' +
+  '<li>Lernhilfe, Übung, Teamarbeit und Gegenprobe bleiben bewertungsfrei.</li>' +
+  '</ul></div>' +
+  '<div><h2>⏱️ Signale</h2><ul>' +
+  '<li>Jedes Signal zwei Minuten vorher ankündigen.</li>' +
+  '<li>Ein Signal gilt für alle. So bleibt die Klasse trotz freier Wege zusammen.</li>' +
+  '<li>Ein Signal ist ein Satz und ein Bild am Beamer, keine Erklärung.</li>' +
+  '</ul></div>' +
+  '<div><h2>🆘 Wenn es eng wird</h2><ul>' +
+  '<li>Zeit knapp: den Lernweg oder das Training kürzen, nie die Sicherung, die Gegenprobe oder den Rückblick.</li>' +
+  '<li>Ein Schüler fehlte: Er startet mit dem Plan aus der App und holt den Merkkasten zuerst nach.</li>' +
+  '<li>Gerät fehlt: Lernblatt drucken, Partner liest die Aufgaben vor.</li>' +
+  '</ul></div>' +
+  '</section>';
+
+function stil(n) { return "--f: var(--h" + n + "); --w: var(--h" + n + "w);"; }
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+function strecke(link) {
+  return '<div class="strecke">' + STUNDEN.map(function (s, i) {
+    return '<a href="' + (link ? "#" + s.id : "#") + '" data-folie="' + (i + 1) + '" style="' + stil(s.farbe) + '">' +
+      '<span class="ico">' + s.ico + '</span>Stunde ' + (i + 1) + ': ' + s.name + '<small>' + s.frage + '</small></a>';
+  }).join("") +
+  '<div class="ziel"><span class="ico">🏁</span>Ziel<small>Die Klausuraufgabe allein lösen</small></div></div>';
+}
+
+function balken(phasen) {
+  return '<div class="balken">' + phasen.map(function (p) {
+    return '<div style="flex:' + (p.bis - p.von) + '" title="' + p.name + '">' + p.name + '</div>';
+  }).join("") + '</div><div class="skala"><span>0</span><span>45 Minuten</span></div>';
+}
+
+function abzeichen(liste) {
+  return '<div class="abzeichen">' + liste.map(function (k) {
+    return '<a href="../sol-kompass/index.html#' + k + '" style="--c: var(--k' + KOMPASS[k][1] + ')">' + KOMPASS[k][0] + '</a>';
+  }).join("") + '</div>';
+}
+
+function stundeSchueler(s, i) {
+  return '<span class="nr">Stunde ' + (i + 1) + ' von 3</span>' +
+    '<h2><span>' + s.ico + '</span>' + s.name + '</h2>' +
+    '<p class="frage">' + s.frage + '</p>' +
+    abzeichen(s.kompass) + balken(s.phasen) +
+    '<div class="phasen">' + s.phasen.map(function (p) {
+      return '<div class="phase"><span class="zeit">' + p.von + '–' + p.bis + '</span><span><b>' + p.name + '</b>' + p.s + '</span></div>';
+    }).join("") + '</div>' +
+    '<div class="zwei"><div class="kasten"><h3>💡 So gehst du vor</h3><ul>' +
+    s.vorgehen.map(function (t) { return "<li>" + t + "</li>"; }).join("") + '</ul></div>' +
+    '<div class="kasten"><h3>🎒 Am Ende hast du</h3><ul>' +
+    s.mit.map(function (t) { return "<li>" + t + "</li>"; }).join("") + '</ul></div></div>';
+}
+
+var FALLEN_HTML = '<span class="nr" style="--f: var(--warn)">Achtung</span><h2><span>⚠️</span>Typische Stolperfallen</h2>' +
+  '<div class="fallen">' + FALLEN.map(function (f) { return '<div class="falle"><b>' + f[0] + '</b>' + f[1] + '</div>'; }).join("") + '</div>';
+
+var LISTE_HTML = '<span class="nr" style="--f: var(--akzent)">Abhaken</span><h2><span>✔️</span>Das nimmst du mit</h2>' +
+  '<ul class="liste" style="--f: var(--akzent)">' + STUNDEN.map(function (s, i) {
+    return '<li><b>Stunde ' + (i + 1) + '</b><span>' + s.mit.join(", ") + '</span></li>';
+  }).join("") + '</ul>';
+
+document.getElementById("schueler").innerHTML =
+  strecke(true) +
+  STUNDEN.map(function (s, i) {
+    return '<section class="karte" id="' + s.id + '" style="' + stil(s.farbe) + '"><div class="karte-innen">' + stundeSchueler(s, i) + '</div></section>';
+  }).join("") +
+  '<section class="karte" style="--f: var(--warn)"><div class="karte-innen">' + FALLEN_HTML + '</div></section>' +
+  '<section class="karte" style="--f: var(--akzent)"><div class="karte-innen">' + LISTE_HTML + '</div></section>';
+
+function baueLK() {
+  document.getElementById("lk").innerHTML =
+    '<div class="lk-hinweis">Alle drei Stunden haben dieselbe Form: <b>4 Phasen</b> mit festen Signalen. Die Minuten sind ein Richtwert für 45 Minuten. Die Uhr unter jeder Stunde zeigt die laufende Phase und das nächste Signal.</div>' +
+    STUNDEN.map(function (s, i) {
+      var l = LK[i];
+      return '<section class="karte" id="lk-' + s.id + '" style="' + stil(s.farbe) + '"><div class="karte-innen">' +
+        '<span class="nr">Stunde ' + (i + 1) + ' von 3</span><h2><span>' + s.ico + '</span>' + s.name + '</h2>' +
+        '<div class="einaus"><div class="kasten"><h3>🚪 Einstieg</h3>' + l.ein + '</div>' +
+        '<div class="kasten"><h3>🏁 Ausstieg</h3>' + l.aus + '</div></div>' +
+        '<table class="ablauf"><thead><tr><th>Minute</th><th>Phase</th><th>Sozialform</th><th>Lehrkraft</th><th>Signal</th></tr></thead><tbody>' +
+        l.zeilen.map(function (z, k) {
+          return '<tr data-stunde="' + i + '" data-zeile="' + k + '"><td class="min">' + z[0] + '</td><td><b>' + z[1] + '</b></td><td>' + z[2] + '</td><td>' + z[3] + '</td><td>' +
+            z[4].map(function (g) { return '<span class="signal">' + g + '</span>'; }).join("") + '</td></tr>';
+        }).join("") + '</tbody></table>' +
+        '<div class="uhr" data-stunde="' + i + '"><button type="button">▶ Uhr starten</button><span class="stand">00:00</span><span class="naechstes">Nächstes Signal erscheint hier.</span></div>' +
+        '</div></section>';
+    }).join("") + LK_ALLGEMEIN;
+  document.querySelectorAll(".uhr").forEach(function (u) { u.querySelector("button").onclick = function () { uhr(u); }; });
+}
+
+/* Stundenuhr */
+var lauf = null;
+function uhr(u) {
+  var i = +u.dataset.stunde;
+  if (lauf && lauf.u === u) { clearInterval(lauf.t); lauf = null; u.querySelector("button").textContent = "▶ Uhr starten"; markiere(-1, -1); return; }
+  if (lauf) { clearInterval(lauf.t); lauf.u.querySelector("button").textContent = "▶ Uhr starten"; }
+  var start = Date.now();
+  u.querySelector("button").textContent = "■ Stopp";
+  function tick() {
+    var sek = Math.floor((Date.now() - start) / 1000), min = sek / 60;
+    u.querySelector(".stand").textContent = String(Math.floor(sek / 60)).padStart(2, "0") + ":" + String(sek % 60).padStart(2, "0");
+    var ph = STUNDEN[i].phasen, k = ph.length - 1;
+    for (var j = 0; j < ph.length; j++) if (min < ph[j].bis) { k = j; break; }
+    markiere(i, k);
+    var naechst = null;
+    LK[i].zeilen.forEach(function (z) { z[4].forEach(function (g) { var m = parseInt(g, 10); if (m > min && (naechst === null || m < naechst[0])) naechst = [m, g]; }); });
+    u.querySelector(".naechstes").textContent = naechst ? "Nächstes Signal in " + Math.ceil(naechst[0] - min) + " Min.: " + naechst[1].replace(/^\d+: /, "") : "Stunde zu Ende.";
+  }
+  tick();
+  lauf = { u: u, t: setInterval(tick, 1000) };
+}
+function markiere(i, k) {
+  document.querySelectorAll("table.ablauf tr[data-stunde]").forEach(function (tr) {
+    tr.classList.toggle("jetzt", +tr.dataset.stunde === i && +tr.dataset.zeile === k);
+  });
+}
+
+/* Zugang */
+function zeigeAnsicht(a) {
+  document.getElementById("schueler").hidden = a !== "schueler";
+  document.getElementById("lk").hidden = a !== "lk";
+  document.querySelectorAll("#reiter button").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.ansicht === a ? "true" : "false"); });
+}
+function lkFrei() {
+  if (!document.getElementById("lk").innerHTML) baueLK();
+  document.getElementById("reiter").hidden = false;
+  document.getElementById("lk-form").hidden = true;
+  document.getElementById("lk-knopf").textContent = "Abmelden";
+}
+document.querySelectorAll("#reiter button").forEach(function (b) { b.onclick = function () { zeigeAnsicht(b.dataset.ansicht); }; });
+document.getElementById("lk-knopf").onclick = function () {
+  if (LKZ.angemeldet(CODE_HASH)) {
+    LKZ.abmelden(); zeigeAnsicht("schueler");
+    document.getElementById("reiter").hidden = true;
+    this.textContent = "⚙️ Lehrkraft";
+    return;
+  }
+  var f = document.getElementById("lk-form"); f.hidden = !f.hidden;
+  if (!f.hidden) document.getElementById("lk-code").focus();
+};
+function anmelden() {
+  var c = document.getElementById("lk-code").value, m = document.getElementById("lk-meldung");
+  if (LKZ.stimmt(c, CODE_HASH)) { LKZ.merken(c); m.hidden = true; lkFrei(); zeigeAnsicht("lk"); }
+  else { m.hidden = false; m.textContent = "Der Code passt nicht."; }
+}
+document.getElementById("lk-ok").onclick = anmelden;
+document.getElementById("lk-code").addEventListener("keydown", function (e) { if (e.key === "Enter") anmelden(); });
+if (LKZ.angemeldet(CODE_HASH)) lkFrei();
+
+/* Präsentation (Schüleransicht) */
+var folien = [
+  '<div class="folie-innen titel-folie"><h2>🚉 SOL-Fahrplan</h2><p class="frage">Drei Stunden, ein Ziel. So läuft jede SOL-Etappe ab.</p>' + strecke(false) + '</div>'
+].concat(STUNDEN.map(function (s, i) {
+  return '<div class="folie-innen" style="' + stil(s.farbe) + '">' + stundeSchueler(s, i) + '</div>';
+})).concat([
+  '<div class="folie-innen">' + FALLEN_HTML + '</div>',
+  '<div class="folie-innen">' + LISTE_HTML + '<p class="frage" style="margin-top:1em">Den Fahrplan findest du auf der Übersichtsseite neben dem SOL und dem Kompass.</p></div>'
+]);
+var box = document.getElementById("folien-inhalt");
+box.innerHTML = folien.map(function (f) { return '<section class="folie">' + f + '</section>'; }).join("");
+var alle = box.querySelectorAll(".folie");
+document.getElementById("punkte").innerHTML = folien.map(function () { return "<span></span>"; }).join("");
+var punkte = document.querySelectorAll("#punkte span");
+var aktuell = 0;
+function zeige(n) {
+  aktuell = Math.max(0, Math.min(folien.length - 1, n));
+  alle.forEach(function (f, i) { f.classList.toggle("an", i === aktuell); });
+  punkte.forEach(function (p, i) { p.classList.toggle("an", i === aktuell); });
+  document.getElementById("zurueck").disabled = aktuell === 0;
+  document.getElementById("weiter").textContent = aktuell === folien.length - 1 ? "Fertig ✓" : "Weiter →";
+}
+function oeffne(n) {
+  document.getElementById("folien").classList.add("an");
+  document.body.classList.add("praes");
+  zeige(n || 0);
+  var el = document.documentElement;
+  if (el.requestFullscreen) el.requestFullscreen().catch(function () {});
+}
+function schliesse() {
+  document.getElementById("folien").classList.remove("an");
+  document.body.classList.remove("praes");
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+}
+document.getElementById("praes-start").onclick = function () { oeffne(0); };
+document.getElementById("praes-ende").onclick = schliesse;
+document.getElementById("zurueck").onclick = function () { zeige(aktuell - 1); };
+document.getElementById("weiter").onclick = function () { if (aktuell === folien.length - 1) schliesse(); else zeige(aktuell + 1); };
+box.addEventListener("click", function (e) {
+  var a = e.target.closest("a[data-folie]");
+  if (a) { e.preventDefault(); zeige(+a.dataset.folie); }
+});
+document.addEventListener("keydown", function (e) {
+  if (!document.getElementById("folien").classList.contains("an")) return;
+  if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); zeige(aktuell + 1); }
+  else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); zeige(aktuell - 1); }
+  else if (e.key === "Escape") schliesse();
+});
+var startX = null;
+box.addEventListener("touchstart", function (e) { startX = e.touches[0].clientX; }, { passive: true });
+box.addEventListener("touchend", function (e) {
+  if (startX === null) return;
+  var dx = e.changedTouches[0].clientX - startX;
+  if (Math.abs(dx) > 50) zeige(aktuell + (dx < 0 ? 1 : -1));
+  startX = null;
+});
+</script>
+</body>
+</html>
