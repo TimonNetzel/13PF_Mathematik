@@ -247,7 +247,7 @@ var LKZ=(function(){
 
 var CODE_HASH = "1141535e2aedaa71c97fb7c7dbcbba25deae87e3978a4fe51841eb5c4210a191";
 /* Termine und Abweichungen der Klasse aus <Klasse>/sol/seiten.json (leer: allgemeiner Fahrplan) */
-var KLASSE = {"termine": ["Freitag, 3. Stunde", "Freitag, 4. Stunde", "Montag, 1. Stunde"]};
+var KLASSE = {"termine": ["Freitag, 3. Stunde", "Freitag, 4. Stunde", "Montag, 1. Stunde"], "hinweis": "In der 13PF: Stunde 1 und 2 am Freitag als Doppelstunde, Stunde 3 am Montag.", "lk_ein": ["", "Stunde 2 folgt in der Doppelstunde direkt auf die Sicherung. Kurz an die Wahl aus Stunde 1 erinnern. Wer keinen Plan hat, nimmt den Vorschlag der App.", ""], "lk_aus": ["Jeder wählt seinen Schwerpunkt und begründet ihn mit einer Aufgabe von heute. Das ist die Brücke zu Stunde 2 direkt nach der Sicherung.", "Gegenprobe in Ruhe. Wer fertig ist, notiert eine offene Frage für Stunde 3 am Montag.", ""]};
 function termin(i) { return KLASSE.termine && KLASSE.termine[i] ? " / " + KLASSE.termine[i] : ""; }
 
 /* Phasen mit Namen und Minuten aus _werkzeuge/sol/phasen.json (dieselbe Quelle wie die SOL-App) */
