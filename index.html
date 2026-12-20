@@ -65,7 +65,7 @@ var LKZ=(function(){
   return {norm:norm,hash:hash,naCode:naCode,naHash:naHash,naStimmt:naStimmt,stimmt:stimmt,angemeldet:angemeldet,merken:merken,abmelden:abmelden,gemerkt:gemerkt};
 })();
 </script>
-  <script>var SEITEN_VERSION = "93059c329a1e";</script>
+  <script>var SEITEN_VERSION = "ef9bafabfe14";</script>
 
   <!-- Alles Weitere erzeugt _werkzeuge/index_bauen.py. Bitte nicht von Hand ändern. -->
   <style>
@@ -189,6 +189,10 @@ h2 { margin: 0 0 4px; font-size: 1.45rem; letter-spacing: -.02em; }
 .mat--simulation { --farbe: var(--applet); --bg: var(--applet-bg); }
 .mat--laborheft { --farbe: var(--skript); --bg: var(--skript-bg); }
 .mat--modell { --farbe: var(--applet); --bg: var(--applet-bg); }
+.mat--sol { --farbe: #b45309; --bg: #fdf0e1; grid-column: 1 / -1; }
+.mat--sol .mat-haupt > svg { flex: none; }
+.badge.sol { color: #b45309; background: #fdf0e1; }
+@media (prefers-color-scheme: dark) { .mat--sol { --farbe: #f5b26b; --bg: #3a2a17; } .badge.sol { color: #f5b26b; background: #3a2a17; } }
 .mat a { text-decoration: none; color: var(--farbe); font-weight: 650; }
 .mat-haupt { flex: 1; min-width: 0; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 11px; }
 .mat-haupt span { min-width: 0; }
@@ -220,7 +224,7 @@ h2 { margin: 0 0 4px; font-size: 1.45rem; letter-spacing: -.02em; }
 .woche h3 { margin: 0; font-size: 1.08rem; line-height: 1.3; }
 .woche-meta { color: var(--leise); font-size: .82rem; }
 .badge { padding: 1px 8px; color: var(--akzent); background: var(--akzent-weich); border-radius: 999px; font-size: .75rem; font-weight: 700; }
-.woche .materialien { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); margin-top: 8px; }
+.woche .materialien { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); margin-top: 8px; }
 .leer { padding: 24px; color: var(--leise); text-align: center; border: 1px dashed var(--linie-stark); border-radius: 14px; }
 .folgt { padding: 14px 16px; color: var(--leise); border: 1px dashed var(--linie-stark); border-radius: 14px; font-size: .92rem; text-align: center; }
 
@@ -627,6 +631,11 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
     }
    },
    "extra": [],
+   "sol": {
+    "html": "woche-10/sol/index.html",
+    "situation": "Das Event im Handyspiel",
+    "lernblatt": "woche-10/sol/Lernblatt.pdf"
+   },
    "thema": "Event-Ziehungen im Handyspiel"
   }
  ],
@@ -643,20 +652,7 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
  "einzelsimulationen": [],
  "simulationen": [],
  "praktikum": [],
- "projekte": [
-  {
-   "titel": "SOL Etappe 10: Das Event im Handyspiel",
-   "html": "projekt/sol/index.html"
-  },
-  {
-   "titel": "SOL-Fahrplan",
-   "html": "projekt/sol-fahrplan/index.html"
-  },
-  {
-   "titel": "SOL-Kompass",
-   "html": "projekt/sol-kompass/index.html"
-  }
- ],
+ "projekte": [],
  "modelle": [],
  "probe_hilfen": [],
  "praktikum_material": [],
@@ -721,6 +717,7 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
       extra: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>'
     };
     var NAME = { lernen: "Lernen", ueben: "Üben", applet: "Applet" };
+    ICON.sol = '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>';
 
     function esc(s) {
       return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -766,10 +763,17 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
       var teile = ["lernen", "ueben", "applet"].map(function (art) {
         var satz = w.material[art];
         if (satz) return knopf(art, satz, NAME[art], art === "ueben" ? satz.dauer : "");
-        if (art === "applet") return "";
+        if (art === "applet" || w.sol) return "";
         return '<span class="mat mat--fehlt">' + icon(art) + NAME[art] + " folgt</span>";
       });
       (w.extra || []).forEach(function (e) { teile.push(knopf("extra", e, e.titel, "")); });
+      // SOL der Etappe (woche-NN/sol/): breites Band mit Link zur App und zum leeren Lernblatt.
+      if (w.sol) {
+        teile.push('<div class="mat mat--sol"><a class="mat-haupt" href="' + esc(w.sol.html) + '">' + icon("sol") +
+          "<span>SOL: Selbst lernen in 3 Stunden<small>" + (w.sol.situation ? esc(w.sol.situation) + ", " : "") +
+          "Stunde 1 Entdecken, 2 Üben, 3 Anwenden</small></span></a>" +
+          (w.sol.lernblatt ? '<a class="mat-neben" href="' + esc(w.sol.lernblatt) + '" target="_blank" rel="noopener" aria-label="Leeres Lernblatt als PDF">Lernblatt</a>' : "") + "</div>");
+      }
       return '<div class="materialien">' + teile.join("") + "</div>";
     }
 
@@ -879,10 +883,11 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
     liste.innerHTML = wochen.map(function (w) {
       var ist = w === aktuell;
       return '<article class="woche" id="woche-' + w.nr + '" data-nr="' + w.nr +
-        '" data-suche="' + esc(("etappe " + w.nr + " " + (w.thema || "")).toLowerCase()) + '">' +
+        '" data-suche="' + esc(("etappe " + w.nr + " " + (w.thema || "") + (w.sol ? " sol selbst lernen" : "")).toLowerCase()) + '">' +
         '<span class="woche-nr" aria-hidden="true">' + zwei(w.nr) + "</span>" +
         '<div class="woche-kopf"><h3>' + esc(w.thema || "Etappe " + w.nr) + "</h3>" +
         '<span class="woche-meta">Etappe ' + w.nr + "</span>" +
+        (w.sol ? '<span class="badge sol">SOL</span>' : "") +
         (ist ? '<span class="badge">aktuell</span>' : "") +
         '<button class="oben-zeigen" type="button" data-oben="' + w.nr + '" aria-label="Etappe ' + w.nr + ' zur aktuellen Etappe machen">' +
         '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Oben zeigen</button>' +
