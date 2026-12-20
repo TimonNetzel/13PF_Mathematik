@@ -250,8 +250,8 @@ var CODE_HASH = "1141535e2aedaa71c97fb7c7dbcbba25deae87e3978a4fe51841eb5c4210a19
 var KLASSE = {"termine": ["Freitag, 3. Stunde", "Freitag, 4. Stunde", "Montag, 1. Stunde"], "hinweis": "In der 13PF: Stunde 1 und 2 am Freitag als Doppelstunde, Stunde 3 am Montag.", "lk_ein": ["", "Stunde 2 folgt in der Doppelstunde direkt auf die Sicherung. Kurz an die Wahl aus Stunde 1 erinnern. Wer keinen Plan hat, nimmt den Vorschlag der App.", ""], "lk_aus": ["Jeder wählt seinen Schwerpunkt und begründet ihn mit einer Aufgabe von heute. Das ist die Brücke zu Stunde 2 direkt nach der Sicherung.", "Gegenprobe in Ruhe. Wer fertig ist, notiert eine offene Frage für Stunde 3 am Montag.", ""]};
 function termin(i) { return KLASSE.termine && KLASSE.termine[i] ? " / " + KLASSE.termine[i] : ""; }
 
-/* Phasen mit Namen und Minuten aus _werkzeuge/sol/phasen.json (dieselbe Quelle wie die SOL-App) */
-var PHASEN = [[{"name": "Auftakt", "min": 7}, {"name": "Selbstcheck", "min": 5}, {"name": "Lernweg", "min": 23}, {"name": "Sicherung", "min": 10}], [{"name": "Plan prüfen", "min": 5}, {"name": "Wahltraining", "min": 23}, {"name": "Teamauftrag", "min": 12}, {"name": "Gegenprobe", "min": 5}], [{"name": "Abruf", "min": 9}, {"name": "Klausurübung", "min": 20}, {"name": "Faktencheck", "min": 11}, {"name": "Rückblick", "min": 5}]];
+/* Phasen mit Namen, Minuten und dem Satz „was“ aus _werkzeuge/sol/phasen.json (dieselbe Quelle wie die SOL-App) */
+var PHASEN = [[{"name": "Auftakt", "min": 7, "was": "Du siehst ein Problem aus dem Alltag und stimmst ab. Dann findest du mit deinem Partner zwei eigene Fragen."}, {"name": "Selbstcheck", "min": 5, "was": "Du löst drei kurze Aufgaben ohne Hilfe. Vorher schätzt du dich ein. Danach schlägt dir die App einen Weg vor."}, {"name": "Lernweg", "min": 23, "was": "Du gehst deine Route, also deinen Weg durch die Stationen. Bei Minute 22 rechnen alle an derselben Station. Danach erklärt ihr euch eure Rechnung."}, {"name": "Sicherung", "min": 10, "was": "Ihr vergleicht mit dem Tafelbild. Du schreibst deine Regeln in den Merkkasten, das ist Feld 04 auf dem Lernblatt. Dann wählst du deinen Schwerpunkt, also dein Thema für Stunde 2."}], [{"name": "Plan prüfen", "min": 5, "was": "Du liest deinen Plan aus Stunde 1. Du bleibst bei deinem Schwerpunkt oder wechselst mit einem Grund."}, {"name": "Wahltraining", "min": 23, "was": "Du übst dein Thema mit immer neuen Aufgaben. Bei Minute 18 zeigst du deinem Partner die wichtigste Zeile deiner Rechnung."}, {"name": "Teamauftrag", "min": 12, "was": "Jeder übernimmt eine Rolle und denkt zuerst allein. Danach rechnet ihr gemeinsam und beurteilt eine Aussage."}, {"name": "Gegenprobe", "min": 5, "was": "Du löst eine neue Aufgabe zu deinem Thema ohne Hilfe. So siehst du, ob du es allein kannst."}], [{"name": "Abruf", "min": 9, "was": "Du schreibst aus dem Kopf auf, was du weißt. Danach vergleichst du mit deinem Merkkasten."}, {"name": "Klausurübung", "min": 20, "was": "Du arbeitest 15 Minuten allein wie in der Klausur. Danach vergleichst du mit dem Erwartungshorizont, also der Musterlösung mit Punkten."}, {"name": "Faktencheck", "min": 11, "was": "Du beurteilst eine Aussage allein. Du schreibst dein Urteil und stützt es auf eine Rechnung."}, {"name": "Rückblick", "min": 5, "was": "Du schreibst auf, was dir geholfen hat und was du noch übst. Dann speicherst du dein Lernblatt."}]];
 
 var KOMPASS = {
   orientieren: ["🧭 Orientieren", 1], planen: ["🗺️ Planen", 2], arbeiten: ["🛠️ Arbeiten", 3],
@@ -264,10 +264,10 @@ var STUNDEN = [
     frage: "Worum geht es, und welcher Weg passt zu mir?",
     kompass: ["orientieren", "planen", "arbeiten"],
     phasen: [
-      { s: "Du siehst ein Problem aus dem Alltag. Du stimmst ab und findest mit deinem Partner zwei eigene Fragen." },
-      { s: "Du schätzt dich vor jeder kurzen Aufgabe ein. Danach liest du deine Empfehlung." },
-      { s: "Du wählst deine Route. Auf ein Signal arbeiten alle an der Kernaufgabe. Danach erklärt ihr euch eure Rechnung." },
-      { s: "Ihr vergleicht mit dem Tafelbild. Du füllst deinen Merkkasten aus und wählst deinen Schwerpunkt für Stunde 2." }
+      {},
+      {},
+      {},
+      {}
     ],
     vorgehen: [
       "Rate bei der Abstimmung mutig. Sie zählt nicht.",
@@ -281,10 +281,10 @@ var STUNDEN = [
     frage: "Wie werde ich bei meinem Schwerpunkt sicher?",
     kompass: ["planen", "arbeiten", "pruefen"],
     phasen: [
-      { s: "Du liest deinen Plan. Du bleibst bei deinem Schwerpunkt oder wechselst mit einem Grund." },
-      { s: "Du übst deinen Schwerpunkt mit immer neuen Aufgaben. Bei der Zwischenbilanz zeigst du deinem Partner die wichtigste Zeile deiner Rechnung." },
-      { s: "Jeder übernimmt eine Rolle und denkt zuerst allein. Danach rechnet ihr gemeinsam und beurteilt eine Aussage." },
-      { s: "Du löst eine neue Aufgabe zu deinem Schwerpunkt ohne Hilfe." }
+      {},
+      {},
+      {},
+      {}
     ],
     vorgehen: [
       "Hast du drei Aufgaben hintereinander richtig, wähle eine schwerere Stufe.",
@@ -298,10 +298,10 @@ var STUNDEN = [
     frage: "Kann ich es allein, so wie in der Klausur?",
     kompass: ["pruefen", "reflektieren"],
     phasen: [
-      { s: "Du schreibst aus dem Kopf auf, was du weißt. Danach vergleichst du mit deinem Merkkasten." },
-      { s: "Du arbeitest 15 Minuten allein wie in der Klausur. Danach vergleichst du mit dem Erwartungshorizont." },
-      { s: "Du beurteilst eine Aussage allein. Du schreibst zuerst dein Urteil mit Beleg." },
-      { s: "Was hat dir geholfen? Was übst du als Nächstes? Du speicherst dein Lernblatt." }
+      {},
+      {},
+      {},
+      {}
     ],
     vorgehen: [
       "Lücken beim Abruf sind wertvoll. Jetzt weißt du, was du wiederholen musst.",
@@ -406,7 +406,7 @@ STUNDEN.forEach(function (s, i) {
   var v = 0;
   s.phasen.forEach(function (p, j) {
     var q = PHASEN[i][j];
-    p.name = q.name; p.von = v; v += q.min; p.bis = v;
+    p.name = q.name; p.s = q.was; p.von = v; v += q.min; p.bis = v;
     var z = LK[i].zeilen[j];
     z.unshift(p.von + "–" + p.bis, q.name);
     z[4] = z[4].map(function (g) { return g.charAt(0) === "@" ? p.bis + ": " + g.slice(1) : g; });
