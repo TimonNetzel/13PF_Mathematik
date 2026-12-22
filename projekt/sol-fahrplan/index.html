@@ -247,11 +247,11 @@ var LKZ=(function(){
 
 var CODE_HASH = "1141535e2aedaa71c97fb7c7dbcbba25deae87e3978a4fe51841eb5c4210a191";
 /* Termine und Abweichungen der Klasse aus <Klasse>/sol/seiten.json (leer: allgemeiner Fahrplan) */
-var KLASSE = {"hinweis": "In der 13PF: Stunde 1 und 2 am Freitag als Doppelstunde, Stunde 3 am Montag.", "lk_ein": ["", "Stunde 2 folgt in der Doppelstunde direkt auf die Sicherung. Kurz an die Wahl aus Stunde 1 erinnern. Wer keinen Plan hat, nimmt den Vorschlag der App.", ""], "lk_aus": ["Jeder wählt seinen Schwerpunkt und begründet ihn mit einer Aufgabe von heute. Das ist die Brücke zu Stunde 2 direkt nach der Sicherung.", "Gegenprobe in Ruhe. Wer fertig ist, notiert eine offene Frage für Stunde 3 am Montag.", ""], "termine": ["Freitag, 3. Stunde", "Freitag, 4. Stunde", "Montag, 1. Stunde"], "daten": ["2026-12-18 3", "2026-12-18 4", "2026-12-21 1"]};
+var KLASSE = {"hinweis": "In der 13PF: Stunde 1 und 2 am Freitag als Doppelstunde, Stunde 3 am Montag.", "lk_ein": ["", "Stunde 2 folgt in der Doppelstunde direkt auf „Ergebnisse sichern“. Kurz an die Wahl aus Stunde 1 erinnern. Wer keinen Plan hat, nimmt den Vorschlag der App.", ""], "lk_aus": ["Jeder wählt seinen Schwerpunkt und begründet ihn mit einer Aufgabe von heute. Das ist die Brücke zu Stunde 2 direkt danach.", "Gegenprobe in Ruhe. Wer fertig ist, notiert eine offene Frage für Stunde 3 am Montag.", ""], "termine": ["Freitag, 3. Stunde", "Freitag, 4. Stunde", "Montag, 1. Stunde"], "daten": ["2026-12-18 3", "2026-12-18 4", "2026-12-21 1"]};
 function termin(i) { return KLASSE.termine && KLASSE.termine[i] ? " / " + KLASSE.termine[i] : ""; }
 
-/* Phasen mit Namen, Minuten und dem Satz „was“ aus _werkzeuge/sol/phasen.json (dieselbe Quelle wie die SOL-App) */
-var PHASEN = [[{"name": "Auftakt", "min": 7, "was": "Du siehst ein Problem aus dem Alltag und stimmst ab. Dann findest du mit deinem Partner zwei eigene Fragen."}, {"name": "Selbstcheck", "min": 5, "was": "Du löst drei kurze Aufgaben ohne Hilfe. Vorher schätzt du dich ein. Danach schlägt dir die App einen Weg vor."}, {"name": "Lernweg", "min": 23, "was": "Du gehst deine Route, also deinen Weg durch die Stationen. Bei Minute 22 rechnen alle an derselben Station. Danach erklärt ihr euch eure Rechnung."}, {"name": "Sicherung", "min": 10, "was": "Ihr vergleicht mit dem Tafelbild. Du schreibst deine Regeln in den Merkkasten, das ist Feld 04 auf dem Lernblatt. Dann wählst du deinen Schwerpunkt, also dein Thema für Stunde 2."}], [{"name": "Plan prüfen", "min": 5, "was": "Du liest deinen Plan aus Stunde 1. Du bleibst bei deinem Schwerpunkt oder wechselst mit einem Grund."}, {"name": "Wahltraining", "min": 23, "was": "Du übst dein Thema mit immer neuen Aufgaben. Bei Minute 18 zeigst du deinem Partner die wichtigste Zeile deiner Rechnung."}, {"name": "Teamauftrag", "min": 12, "was": "Jeder übernimmt eine Rolle und denkt zuerst allein. Danach rechnet ihr gemeinsam und beurteilt eine Aussage."}, {"name": "Gegenprobe", "min": 5, "was": "Du löst eine neue Aufgabe zu deinem Thema ohne Hilfe. So siehst du, ob du es allein kannst."}], [{"name": "Abruf", "min": 9, "was": "Du schreibst aus dem Kopf auf, was du weißt. Danach vergleichst du mit deinem Merkkasten."}, {"name": "Klausurübung", "min": 20, "was": "Du arbeitest 15 Minuten allein wie in der Klausur. Danach vergleichst du mit dem Erwartungshorizont, also der Musterlösung mit Punkten."}, {"name": "Faktencheck", "min": 11, "was": "Du beurteilst eine Aussage allein. Du schreibst dein Urteil und stützt es auf eine Rechnung."}, {"name": "Rückblick", "min": 5, "was": "Du schreibst auf, was dir geholfen hat und was du noch übst. Dann speicherst du dein Lernblatt."}]];
+/* Stunden mit Namen, Leitfrage, Ergebnis und Phasen aus _werkzeuge/sol/phasen.json (dieselbe Quelle wie die SOL-App) */
+var PLAN = [{"name": "Entdecken", "frage": "Worum geht es, und welcher Weg passt zu mir?", "mit": ["eine Antwort auf das Problem", "deinen Merkkasten", "einen Schwerpunkt für Stunde 2"], "phasen": [{"name": "Fragen finden", "min": 7, "was": "Du siehst ein Problem aus dem Alltag und stimmst ab. Dann findest du mit deinem Partner zwei eigene Fragen."}, {"name": "Selbstcheck", "min": 5, "was": "Du löst drei kurze Aufgaben ohne Hilfe. Vorher schätzt du dich ein. Danach empfiehlt dir die App eine Station."}, {"name": "Lernweg", "min": 23, "was": "Du wählst eine Station, die zu deinem Selbstcheck passt. Ab Minute 22 rechnen alle an derselben Station. Danach erklärt ihr euch eure Rechnung."}, {"name": "Ergebnisse sichern", "min": 10, "was": "Ihr vergleicht mit dem Tafelbild. Du füllst den Merkkasten auf dem Lernblatt aus. Dann wählst du deinen Schwerpunkt, also dein Thema für Stunde 2."}]}, {"name": "Üben", "frage": "Wie werde ich bei meinem Schwerpunkt sicher?", "mit": ["die Gegenprobe gelöst", "eine offene Frage notiert"], "phasen": [{"name": "Plan prüfen", "min": 5, "was": "Du liest deinen Plan aus Stunde 1. Du bleibst bei deinem Schwerpunkt oder wechselst mit einem Grund."}, {"name": "Wahltraining", "min": 23, "was": "Du übst dein Thema mit immer neuen Aufgaben. Bei Minute 18 zeigst du deinem Partner die wichtigste Zeile deiner Rechnung."}, {"name": "Teamauftrag", "min": 12, "was": "Jeder übernimmt eine Rolle und denkt zuerst allein. Danach rechnet ihr gemeinsam und beurteilt eine Aussage."}, {"name": "Gegenprobe", "min": 5, "was": "Du löst eine neue Aufgabe zu deinem Thema ohne Hilfe. So siehst du, ob du es allein kannst."}]}, {"name": "Anwenden", "frage": "Kann ich es allein, so wie in der Klausur?", "mit": ["Punkte für deine Klausurübung", "ein volles Lernblatt"], "phasen": [{"name": "Aus dem Kopf", "min": 9, "was": "Du schreibst aus dem Kopf auf, was du weißt. Danach vergleichst du mit deinem Merkkasten."}, {"name": "Klausurübung", "min": 20, "was": "Du arbeitest 15 Minuten allein wie in der Klausur. Danach vergleichst du mit dem Erwartungshorizont, also der Musterlösung mit Punkten."}, {"name": "Faktencheck", "min": 11, "was": "Du beurteilst eine Aussage allein. Du schreibst dein Urteil und stützt es auf eine Rechnung."}, {"name": "Rückblick", "min": 5, "was": "Du schreibst auf, was dir geholfen hat und was du noch übst. Dann speicherst du dein Lernblatt."}]}];
 
 var KOMPASS = {
   orientieren: ["🧭 Orientieren", 1], planen: ["🗺️ Planen", 2], arbeiten: ["🛠️ Arbeiten", 3],
@@ -260,61 +260,37 @@ var KOMPASS = {
 
 var STUNDEN = [
   {
-    id: "entdecken", ico: "🔍", name: "Entdecken", farbe: 1,
-    frage: "Worum geht es, und welcher Weg passt zu mir?",
+    id: "entdecken", ico: "🔍", farbe: 1,
     kompass: ["orientieren", "planen", "arbeiten"],
-    phasen: [
-      {},
-      {},
-      {},
-      {}
-    ],
     vorgehen: [
       "Rate bei der Abstimmung mutig. Sie zählt nicht.",
-      "Schätze dich im Selbstcheck ehrlich ein. Er bestimmt nur deine Route, nicht deine Note.",
+      "Schätze dich im Selbstcheck ehrlich ein. Er zeigt, welche Station dir jetzt hilft. Für die Note zählt er nicht.",
       "Schreib den Merkkasten in eigenen Worten. Abschreiben hilft dir in Stunde 3 nicht."
-    ],
-    mit: ["Antwort auf das Problem", "Merkkasten", "Schwerpunkt für Stunde 2"]
+    ]
   },
   {
-    id: "ueben", ico: "🏋️", name: "Üben", farbe: 2,
-    frage: "Wie werde ich bei meinem Schwerpunkt sicher?",
+    id: "ueben", ico: "🏋️", farbe: 2,
     kompass: ["planen", "arbeiten", "pruefen"],
-    phasen: [
-      {},
-      {},
-      {},
-      {}
-    ],
     vorgehen: [
-      "Hast du drei Aufgaben hintereinander richtig, wähle eine schwerere Stufe.",
-      "Nutze Tipps erst nach einem eigenen Versuch.",
+      "Hast du drei Aufgaben hintereinander richtig? Dann wähle „Klausurtraining“ oder „Vertiefen“.",
+      "Öffne die Hilfe erst nach einem eigenen Versuch.",
       "Mach die Gegenprobe wirklich ohne Hilfe. Nur dann weißt du, wo du stehst."
-    ],
-    mit: ["Gegenprobe gelöst", "eine offene Frage notiert"]
+    ]
   },
   {
-    id: "anwenden", ico: "🎯", name: "Anwenden", farbe: 3,
-    frage: "Kann ich es allein, so wie in der Klausur?",
+    id: "anwenden", ico: "🎯", farbe: 3,
     kompass: ["pruefen", "reflektieren"],
-    phasen: [
-      {},
-      {},
-      {},
-      {}
-    ],
     vorgehen: [
-      "Lücken beim Abruf sind wertvoll. Jetzt weißt du, was du wiederholen musst.",
+      "Fällt dir eine Regel nicht ein? Das hilft dir weiter. Jetzt weißt du, was du wiederholen musst.",
       "Gib erst ab und vergleiche dann. Wer vorher spickt, lernt nichts über sich.",
       "Beim Urteil gilt: erst die Rechnung als Beleg, dann der Satz, ob die Aussage stimmt."
-    ],
-    mit: ["Klausurübung mit Punkten", "Faktencheck", "Lernblatt gespeichert"]
+    ]
   }
 ];
 
 var FALLEN = [
-  ["Immer die leichteste Route", "Du fühlst dich sicher, lernst aber nichts Neues. Wähle nach dem Selbstcheck, nicht nach Bequemlichkeit."],
-  ["Tipp zu früh aufgedeckt", "Ein Tipp ohne eigenen Versuch bleibt nicht hängen. Probiere zuerst ein paar Minuten selbst."],
+  ["Immer die leichteste Station", "Du fühlst dich sicher, lernst aber nichts Neues. Wähle nach dem Selbstcheck, nicht nach Bequemlichkeit."],
+  ["Hilfe zu früh geöffnet", "Eine Hilfe ohne eigenen Versuch bringt dir wenig. Probiere zuerst ein paar Minuten selbst."],
   ["Grün ohne Beleg", "Grün heißt: Ich kann es an einem eigenen Beispiel zeigen. Sonst ist es Gelb."],
   ["Lernblatt erst am Ende", "Füll das Lernblatt in jeder Phase aus. In Stunde 3 brauchst du es als Spickzettel für den Kopf."]
 ];
@@ -326,7 +302,7 @@ var LK = [
     aus: "Jeder wählt seinen Schwerpunkt und begründet ihn mit einer Aufgabe von heute. Das ist die Brücke zu Stunde 2.",
     zeilen: [
       ["Plenum, dann zu zweit", "Abstimmen, danach zwei eigene Fragen je Paar sammeln. Die Abstimmung zählt nicht als Frage.", ["@Selbstcheck"]],
-      ["allein", "Jeder arbeitet still. Keine Hilfe geben, nur zum Versuch ermutigen.", ["@Route wählen"]],
+      ["allein", "Jeder arbeitet still. Keine Hilfe geben, nur zum Versuch ermutigen.", ["@Station wählen"]],
       ["allein, dann zu zweit", "Beraten, Gespräche für die Beobachtung nutzen. Bei Minute 20 das nächste Signal ankündigen.", ["22: alle zur Kernaufgabe", "30: Partnerwechsel"]],
       ["Plenum, dann allein", "5 Min. Tafelbild aufdecken und Fachbegriffe benennen. 3 Min. Merkkasten, nicht vorgeben. 2 Min. Plan.", ["@Schwerpunkt steht"]]
     ]
@@ -335,14 +311,14 @@ var LK = [
     ein: "Kurz an die Wahl aus Stunde 1 erinnern. Wer keinen Plan hat, nimmt den Vorschlag der App.",
     aus: "Gegenprobe in Ruhe. Wer fertig ist, notiert eine offene Frage für Stunde 3.",
     zeilen: [
-      ["allein", "Bleiben oder wechseln, aber mit Grund.", ["@Training"]],
-      ["allein", "Beraten. Neue oder schwere Schwerpunkte zuerst besuchen. Gespräche für die Beobachtung nutzen.", ["18: 3 Min. Zwischenbilanz zu zweit", "@Team"]],
+      ["allein", "Bleiben oder wechseln, aber mit Grund.", ["@Wahltraining"]],
+      ["allein", "Beraten. Neue oder schwere Schwerpunkte zuerst besuchen. Gespräche für die Beobachtung nutzen.", ["18: 3 Min. Zwischenbilanz zu zweit", "@Teamauftrag"]],
       ["zu zweit oder zu dritt", "4 Min. Rolle allein, 8 Min. gemeinsam. Bei zwei Schülern übernimmt einer die dritte Rolle mit.", ["@Gegenprobe"]],
       ["allein", "Ruhe für die Einzelarbeit. Keine Hilfen.", ["@offene Frage notiert"]]
     ]
   },
   {
-    ein: "Ohne Begrüßungsrunde direkt mit dem Abruf starten. Erst 5 Min. ohne Hilfen, dann 4 Min. Vergleich mit dem Merkkasten.",
+    ein: "Ohne Begrüßungsrunde direkt mit „Aus dem Kopf“ starten. Erst 5 Min. ohne Hilfen, dann 4 Min. Vergleich mit dem Merkkasten.",
     aus: "Zwei Rückmeldungen im Plenum. Lernblatt drucken oder als PDF sichern lassen.",
     zeilen: [
       ["allein", "5 Min. aus dem Kopf, 4 Min. Vergleich mit dem Merkkasten.", ["@Klausurübung"]],
@@ -372,8 +348,8 @@ var LK_ALLGEMEIN =
   '<li>Ein Signal ist ein Satz und ein Bild am Beamer, keine Erklärung.</li>' +
   '</ul></div>' +
   '<div><h2>🆘 Wenn es eng wird</h2><ul>' +
-  '<li>Zeit knapp: den Lernweg oder das Training kürzen, nie die Sicherung, die Gegenprobe oder den Rückblick.</li>' +
-  '<li>Ein Schüler fehlte: Er startet mit dem Plan aus der App und holt den Merkkasten zuerst nach.</li>' +
+  '<li>Zeit knapp: den Lernweg oder das Training kürzen, nie „Ergebnisse sichern“, die Gegenprobe oder den Rückblick.</li>' +
+  '<li>Ein Schüler fehlte: Er startet die App, sie bietet ihm die Stunde der Klasse an. „Noch offen“ zeigt, was er nachholt.</li>' +
   '<li>Gerät fehlt: Lernblatt drucken, Partner liest die Aufgaben vor.</li>' +
   '</ul></div>' +
   '</section>';
@@ -401,20 +377,17 @@ function abzeichen(liste) {
   }).join("") + '</div>';
 }
 
-/* Minuten und Namen aus PHASEN einsetzen. In den Signalen steht @ für das Ende der Phase. */
-if (PHASEN.length === 2) {
+/* Namen, Leitfragen, Ergebnisse und Minuten aus PLAN einsetzen. In den Signalen steht @ für das Ende der Phase. */
+if (PLAN.length === 2) {
   document.documentElement.style.setProperty("--anzahl", "2");
   STUNDEN.length = LK.length = 2;
   STUNDEN[0].vorgehen[2] = "Schreib den Merkkasten in eigenen Worten.";
-  STUNDEN[1].name = "Üben und anwenden";
-  STUNDEN[1].frage = "Was kann ich schon allein erklären und berechnen?";
   STUNDEN[1].vorgehen[2] = "Gib nach sechs Minuten ab. Vergleiche deine Lösung und halte dein nächstes Ziel fest.";
-  STUNDEN[1].mit = ["Teamprodukt mit Faktencheck", "Mini-Klausur mit Punkten", "Lernblatt gesichert"];
   FALLEN[3][1] = "Füll das Lernblatt bei jedem Schritt aus. Am Ende bleiben zwei Minuten.";
   LK[1].aus = "Beide Aufgaben selbst bewerten, Lernblatt sichern.";
   LK[1].zeilen = [
-    ["allein", "Eine Regel abrufen, Plan prüfen und D einführen.", ["@Training"]],
-    ["allein, dann zu zweit", "Bei Minute 14 Feld 06 ausfüllen.", ["14: Zwischenbilanz", "@Team"]],
+    ["allein", "Eine Regel aus dem Kopf, Plan prüfen und D einführen.", ["@Wahltraining"]],
+    ["allein, dann zu zweit", "Bei Minute 14 Feld 06 ausfüllen.", ["14: Zwischenbilanz", "@Teamauftrag"]],
     ["zu zweit oder zu dritt", "3 Minuten allein, 9 Minuten gemeinsam, 3 Minuten Faktencheck.", ["23: zusammenarbeiten", "32: Faktencheck", "@Mini-Klausur"]],
     ["allein", "6 Minuten Aufgaben, 2 Minuten Vergleich, 2 Minuten Rückblick.", ["41: abgeben", "43: Rückblick", "@Lernblatt gesichert"]]
   ];
@@ -422,12 +395,12 @@ if (PHASEN.length === 2) {
 }
 STUNDEN.forEach(function (s, i) {
   var v = 0;
-  s.phasen.forEach(function (p, j) {
-    var q = PHASEN[i][j];
-    p.name = q.name; p.s = q.was; p.von = v; v += q.min; p.bis = v;
-    var z = LK[i].zeilen[j];
+  s.name = PLAN[i].name; s.frage = PLAN[i].frage; s.mit = PLAN[i].mit;
+  s.phasen = PLAN[i].phasen.map(function (q, j) {
+    var p = { name: q.name, s: q.was, von: v, bis: v += q.min }, z = LK[i].zeilen[j];
     z.unshift(p.von + "–" + p.bis, q.name);
     z[4] = z[4].map(function (g) { return g.charAt(0) === "@" ? p.bis + ": " + g.slice(1) : g; });
+    return p;
   });
 });
 (KLASSE.lk_ein || []).forEach(function (t, i) { if (t) LK[i].ein = t; });
@@ -451,7 +424,7 @@ function stundeSchueler(s, i) {
 var FALLEN_HTML = '<span class="nr" style="--f: var(--warn)">Achtung</span><h2><span>⚠️</span>Typische Stolperfallen</h2>' +
   '<div class="fallen">' + FALLEN.map(function (f) { return '<div class="falle"><b>' + f[0] + '</b>' + f[1] + '</div>'; }).join("") + '</div>';
 
-var LISTE_HTML = '<span class="nr" style="--f: var(--akzent)">Abhaken</span><h2><span>✔️</span>Das nimmst du mit</h2>' +
+var LISTE_HTML = '<span class="nr" style="--f: var(--akzent)">Abhaken</span><h2><span>✔️</span>Das hast du am Ende jeder Stunde</h2>' +
   '<ul class="liste" style="--f: var(--akzent)">' + STUNDEN.map(function (s, i) {
     return '<li><b>Stunde ' + (i + 1) + '</b><span>' + s.mit.join(", ") + '</span></li>';
   }).join("") + '</ul>';
@@ -550,7 +523,7 @@ var folien = [
   return '<div class="folie-innen" style="' + stil(s.farbe) + '">' + stundeSchueler(s, i) + '</div>';
 })).concat([
   '<div class="folie-innen">' + FALLEN_HTML + '</div>',
-  '<div class="folie-innen">' + LISTE_HTML + '<p class="frage" style="margin-top:1em">Den Fahrplan findest du auf der Übersichtsseite neben dem SOL und dem Kompass.</p></div>'
+  '<div class="folie-innen">' + LISTE_HTML + '<p class="frage" style="margin-top:1em">Den Fahrplan findest du in der SOL-App unter „Mehr“, „So läuft das SOL“.</p></div>'
 ]);
 var box = document.getElementById("folien-inhalt");
 box.innerHTML = folien.map(function (f) { return '<section class="folie">' + f + '</section>'; }).join("");
