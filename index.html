@@ -65,7 +65,7 @@ var LKZ=(function(){
   return {norm:norm,hash:hash,naCode:naCode,naHash:naHash,naStimmt:naStimmt,stimmt:stimmt,angemeldet:angemeldet,merken:merken,abmelden:abmelden,gemerkt:gemerkt};
 })();
 </script>
-  <script>var SEITEN_VERSION = "ef9bafabfe14";</script>
+  <script>var SEITEN_VERSION = "772ecde57f0a";</script>
 
   <!-- Alles Weitere erzeugt _werkzeuge/index_bauen.py. Bitte nicht von Hand ändern. -->
   <style>
@@ -453,7 +453,7 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
  "klasse": "13PF",
  "fach": "Mathematik",
  "schuljahr": "2026/27",
- "erzeugt": "2026-12-20",
+ "erzeugt": "2026-12-22",
  "wochen": [
   {
    "nr": 1,
@@ -634,6 +634,7 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
    "sol": {
     "html": "woche-10/sol/index.html",
     "situation": "Das Event im Handyspiel",
+    "stunden": 3,
     "lernblatt": "woche-10/sol/Lernblatt.pdf"
    },
    "thema": "Event-Ziehungen im Handyspiel"
@@ -770,8 +771,8 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
       // SOL der Etappe (woche-NN/sol/): breites Band mit Link zur App und zum leeren Lernblatt.
       if (w.sol) {
         teile.push('<div class="mat mat--sol"><a class="mat-haupt" href="' + esc(w.sol.html) + '">' + icon("sol") +
-          "<span>SOL: Selbst lernen in 3 Stunden<small>" + (w.sol.situation ? esc(w.sol.situation) + ", " : "") +
-          "Stunde 1 Entdecken, 2 Üben, 3 Anwenden</small></span></a>" +
+          "<span>SOL: Selbst lernen in " + (w.sol.stunden === 2 ? 2 : 3) + " Stunden<small>" + (w.sol.situation ? esc(w.sol.situation) + ", " : "") +
+          (w.sol.stunden === 2 ? "Stunde 1 Entdecken, 2 Üben und anwenden" : "Stunde 1 Entdecken, 2 Üben, 3 Anwenden") + "</small></span></a>" +
           (w.sol.lernblatt ? '<a class="mat-neben" href="' + esc(w.sol.lernblatt) + '" target="_blank" rel="noopener" aria-label="Leeres Lernblatt als PDF">Lernblatt</a>' : "") + "</div>");
       }
       return '<div class="materialien">' + teile.join("") + "</div>";

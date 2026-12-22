@@ -45,7 +45,7 @@ button { font: inherit; cursor: pointer; }
 main { max-width: 1000px; margin: 0 auto; padding: 8px 20px 40px; }
 
 /* Zeitleiste */
-.strecke { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 10px; align-items: stretch; margin-top: 14px; }
+.strecke { display: grid; grid-template-columns: repeat(var(--anzahl, 3), 1fr) auto; gap: 10px; align-items: stretch; margin-top: 14px; }
 .strecke a, .strecke .ziel { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: 14px; background: var(--w); color: var(--f); text-decoration: none; font-weight: 650; position: relative; }
 .strecke a small, .strecke .ziel small { color: var(--leise); font-weight: 500; }
 .strecke .ico { font-size: 1.6rem; line-height: 1; }
@@ -157,7 +157,7 @@ body.praes { overflow: hidden; }
     <a class="zurueck" href="../../index.html">← Zur Übersicht</a>
     <a class="zurueck" href="../sol-kompass/index.html">🧭 Zum SOL-Kompass</a>
     <h1>🚉 SOL-Fahrplan</h1>
-    <p>Drei Stunden, ein Ziel. So läuft jede SOL-Etappe ab.</p>
+    <p>So läuft deine SOL-Etappe ab.</p>
     <p id="termine" hidden></p>
   </div>
   <button class="start" id="praes-start" type="button">▶ Präsentieren</button>
@@ -247,7 +247,7 @@ var LKZ=(function(){
 
 var CODE_HASH = "1141535e2aedaa71c97fb7c7dbcbba25deae87e3978a4fe51841eb5c4210a191";
 /* Termine und Abweichungen der Klasse aus <Klasse>/sol/seiten.json (leer: allgemeiner Fahrplan) */
-var KLASSE = {"termine": ["Freitag, 3. Stunde", "Freitag, 4. Stunde", "Montag, 1. Stunde"], "hinweis": "In der 13PF: Stunde 1 und 2 am Freitag als Doppelstunde, Stunde 3 am Montag.", "lk_ein": ["", "Stunde 2 folgt in der Doppelstunde direkt auf die Sicherung. Kurz an die Wahl aus Stunde 1 erinnern. Wer keinen Plan hat, nimmt den Vorschlag der App.", ""], "lk_aus": ["Jeder wählt seinen Schwerpunkt und begründet ihn mit einer Aufgabe von heute. Das ist die Brücke zu Stunde 2 direkt nach der Sicherung.", "Gegenprobe in Ruhe. Wer fertig ist, notiert eine offene Frage für Stunde 3 am Montag.", ""]};
+var KLASSE = {"hinweis": "In der 13PF: Stunde 1 und 2 am Freitag als Doppelstunde, Stunde 3 am Montag.", "lk_ein": ["", "Stunde 2 folgt in der Doppelstunde direkt auf die Sicherung. Kurz an die Wahl aus Stunde 1 erinnern. Wer keinen Plan hat, nimmt den Vorschlag der App.", ""], "lk_aus": ["Jeder wählt seinen Schwerpunkt und begründet ihn mit einer Aufgabe von heute. Das ist die Brücke zu Stunde 2 direkt nach der Sicherung.", "Gegenprobe in Ruhe. Wer fertig ist, notiert eine offene Frage für Stunde 3 am Montag.", ""], "termine": ["Freitag, 3. Stunde", "Freitag, 4. Stunde", "Montag, 1. Stunde"], "daten": ["2026-12-18 3", "2026-12-18 4", "2026-12-21 1"]};
 function termin(i) { return KLASSE.termine && KLASSE.termine[i] ? " / " + KLASSE.termine[i] : ""; }
 
 /* Phasen mit Namen, Minuten und dem Satz „was“ aus _werkzeuge/sol/phasen.json (dieselbe Quelle wie die SOL-App) */
@@ -402,6 +402,24 @@ function abzeichen(liste) {
 }
 
 /* Minuten und Namen aus PHASEN einsetzen. In den Signalen steht @ für das Ende der Phase. */
+if (PHASEN.length === 2) {
+  document.documentElement.style.setProperty("--anzahl", "2");
+  STUNDEN.length = LK.length = 2;
+  STUNDEN[0].vorgehen[2] = "Schreib den Merkkasten in eigenen Worten.";
+  STUNDEN[1].name = "Üben und anwenden";
+  STUNDEN[1].frage = "Was kann ich schon allein erklären und berechnen?";
+  STUNDEN[1].vorgehen[2] = "Gib nach sechs Minuten ab. Vergleiche deine Lösung und halte dein nächstes Ziel fest.";
+  STUNDEN[1].mit = ["Teamprodukt mit Faktencheck", "Mini-Klausur mit Punkten", "Lernblatt gesichert"];
+  FALLEN[3][1] = "Füll das Lernblatt bei jedem Schritt aus. Am Ende bleiben zwei Minuten.";
+  LK[1].aus = "Beide Aufgaben selbst bewerten, Lernblatt sichern.";
+  LK[1].zeilen = [
+    ["allein", "Eine Regel abrufen, Plan prüfen und D einführen.", ["@Training"]],
+    ["allein, dann zu zweit", "Bei Minute 14 Feld 06 ausfüllen.", ["14: Zwischenbilanz", "@Team"]],
+    ["zu zweit oder zu dritt", "3 Minuten allein, 9 Minuten gemeinsam, 3 Minuten Faktencheck.", ["23: zusammenarbeiten", "32: Faktencheck", "@Mini-Klausur"]],
+    ["allein", "6 Minuten Aufgaben, 2 Minuten Vergleich, 2 Minuten Rückblick.", ["41: abgeben", "43: Rückblick", "@Lernblatt gesichert"]]
+  ];
+  LK_ALLGEMEIN = LK_ALLGEMEIN.replace("Teamarbeit und Gegenprobe", "Teamarbeit und Wahltraining").replace("die Gegenprobe", "die Mini-Klausur");
+}
 STUNDEN.forEach(function (s, i) {
   var v = 0;
   s.phasen.forEach(function (p, j) {
@@ -417,7 +435,7 @@ STUNDEN.forEach(function (s, i) {
 if (KLASSE.hinweis) { document.getElementById("termine").textContent = KLASSE.hinweis; document.getElementById("termine").hidden = false; }
 
 function stundeSchueler(s, i) {
-  return '<span class="nr">Stunde ' + (i + 1) + ' von 3' + termin(i) + '</span>' +
+  return '<span class="nr">Stunde ' + (i + 1) + ' von ' + STUNDEN.length + termin(i) + '</span>' +
     '<h2><span>' + s.ico + '</span>' + s.name + '</h2>' +
     '<p class="frage">' + s.frage + '</p>' +
     abzeichen(s.kompass) + balken(s.phasen) +
@@ -448,11 +466,11 @@ document.getElementById("schueler").innerHTML =
 
 function baueLK() {
   document.getElementById("lk").innerHTML =
-    '<div class="lk-hinweis">Alle drei Stunden haben dieselbe Form: <b>4 Phasen</b> mit festen Signalen. Die Minuten sind ein Richtwert für 45 Minuten. Die Uhr unter jeder Stunde zeigt die laufende Phase und das nächste Signal.</div>' +
+    '<div class="lk-hinweis">Alle Stunden haben dieselbe Form: <b>4 Phasen</b> mit festen Signalen. Die Minuten sind ein Richtwert für 45 Minuten. Die Uhr unter jeder Stunde zeigt die laufende Phase und das nächste Signal.</div>' +
     STUNDEN.map(function (s, i) {
       var l = LK[i];
       return '<section class="karte" id="lk-' + s.id + '" style="' + stil(s.farbe) + '"><div class="karte-innen">' +
-        '<span class="nr">Stunde ' + (i + 1) + ' von 3' + termin(i) + '</span><h2><span>' + s.ico + '</span>' + s.name + '</h2>' +
+        '<span class="nr">Stunde ' + (i + 1) + ' von ' + STUNDEN.length + termin(i) + '</span><h2><span>' + s.ico + '</span>' + s.name + '</h2>' +
         '<div class="einaus"><div class="kasten"><h3>🚪 Einstieg</h3>' + l.ein + '</div>' +
         '<div class="kasten"><h3>🏁 Ausstieg</h3>' + l.aus + '</div></div>' +
         '<table class="ablauf"><thead><tr><th>Minute</th><th>Phase</th><th>Sozialform</th><th>Lehrkraft</th><th>Signal</th></tr></thead><tbody>' +
@@ -527,7 +545,7 @@ if (LKZ.angemeldet(CODE_HASH)) lkFrei();
 
 /* Präsentation (Schüleransicht) */
 var folien = [
-  '<div class="folie-innen titel-folie"><h2>🚉 SOL-Fahrplan</h2><p class="frage">Drei Stunden, ein Ziel. So läuft jede SOL-Etappe ab.</p>' + strecke(false) + '</div>'
+  '<div class="folie-innen titel-folie"><h2>🚉 SOL-Fahrplan</h2><p class="frage">So läuft deine SOL-Etappe ab.</p>' + strecke(false) + '</div>'
 ].concat(STUNDEN.map(function (s, i) {
   return '<div class="folie-innen" style="' + stil(s.farbe) + '">' + stundeSchueler(s, i) + '</div>';
 })).concat([
