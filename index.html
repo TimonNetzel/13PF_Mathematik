@@ -65,7 +65,7 @@ var LKZ=(function(){
   return {norm:norm,hash:hash,naCode:naCode,naHash:naHash,naStimmt:naStimmt,stimmt:stimmt,angemeldet:angemeldet,merken:merken,abmelden:abmelden,gemerkt:gemerkt};
 })();
 </script>
-  <script>var SEITEN_VERSION = "6e118c5d6166";</script>
+  <script>var SEITEN_VERSION = "7f023886a755";</script>
 
   <!-- Alles Weitere erzeugt _werkzeuge/index_bauen.py. Bitte nicht von Hand ändern. -->
   <style>
@@ -551,6 +551,10 @@ var DATEN = {
    "e7"
   ],
   [
+   "2026-11-27",
+   "e7"
+  ],
+  [
    "2026-12-04",
    "e8"
   ],
@@ -583,6 +587,7 @@ var DATEN = {
    "e10"
   ]
  ],
+ "klausurtermine": [],
  "stand": 10
 };
 const D=DATEN,$=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
@@ -593,7 +598,7 @@ const bild=(b,ersatz,alt='',sofort)=>b?`<img src="bilder/${b}.webp" alt="${esc(a
 const zeilen=l=>l.map(x=>`<li${x.b?' class="mitbild"':''}>${x.b?bild(x.b):''}<b>${esc(x.t)}${x.m?`<small>${esc(x.m)}</small>`:''}</b><div>${links(x.a)}</div></li>`).join('');
 const pdfs=(x,name)=>[x?.html&&x.pdf&&[name+' als PDF',x.pdf],x?.vordruck&&['Vordruck',x.vordruck.pdf],offen(x?.loesung)&&['Lösung '+name,offen(x.loesung)]];
 
-// ---------- Stationen des Lernwegs: Etappen und Versuche ----------
+// ---------- Stationen des Lernwegs: Etappen, Versuche und Klausuren ----------
 const etappeZu=w=>{
   const L=w.material.lernen,U=w.material.ueben,S=w.sol;
   const fehlt=(x,name)=>offen(x)?'':S?'':`<span class="fehlt">${name} folgt</span>`;
@@ -612,31 +617,47 @@ const versuchZu=v=>{
   return x;
 };
 const jetzt=new Date(),tag=new Date(jetzt-jetzt.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-const E=D.wochen.map(etappeZu),V=(D.praktikum||[]).map(versuchZu),alle=[...E,...V],T=(D.termine||[]).filter(t=>alle.some(x=>x.id===t[1]));
+// Bis zum Tag der Klausur führt die Station zu Probeklausur und Lerncoach, danach zur Besprechung.
+const amTag=(d,o)=>new Date(d+'T12:00:00').toLocaleDateString('de-DE',o).replace('. ','.\u00a0'),lang={weekday:'long',day:'numeric',month:'long'};
+const spanne=n=>n.length?(n.length===1?'Etappe ':'Etappen ')+n.reduce((s,x,i)=>i&&x===n[i-1]+1?(x+1===n[i+1]?s:s+'–'+x):s+(i?', ':'')+x,''):'';
+const klausurZu=k=>{
+  const vorbei=k.datum<tag,e=spanne(k.etappen),L=D.lerncoach?.html,mehrere=k.probe.length>1;
+  const probe=(p,i)=>[mehrere?`Probeklausur ${i+1}`:'Probeklausur',offen(p)],coach=(h,s)=>L?a(`Lerncoach<small>${s}</small>`,L+h):'';
+  return {id:'k'+k.datum,klausur:k.datum,bis:Math.max(0,...k.etappen),marke:'Klausur',kopf:'Klausur am '+amTag(k.datum,lang),titel:e?'Klausur zu '+(k.etappen.length>1?'den ':'')+e:'Klausur',
+    name:[amTag(k.datum,{day:'2-digit',month:'2-digit'}),e].filter(Boolean).join(' '),bild:D.klausurbild,ersatz:'K',
+    los:(vorbei&&k.besprechung>=tag?`<p class="sol-satz">Rückgabe und Besprechung am ${amTag(k.besprechung,lang)}.</p>`:'')+'<div class="los">'+(vorbei
+      ?(k.seite?a('Besprechung<small>Musterlösung und Notenverteilung</small>',k.seite,'erst'):'<span class="fehlt">Besprechung folgt</span>')+coach('#fehler','Fehler aus der Klausur eintragen')
+      :(k.probe.length?k.probe.map((p,i)=>a(probe(p,i)[0]+(p.dauer?`<small>${esc(p.dauer)}</small>`:''),offen(p),i?'':'erst')).join(''):'<span class="fehlt">Probeklausur folgt</span>')+coach('#klausur','Dein Plan bis zur Klausur'))+'</div>',
+    neben:k.probe.flatMap((p,i)=>[vorbei&&probe(p,i),p.html&&p.pdf&&[probe(p,i)[0]+' als PDF',p.pdf],p.loesung&&['Lösung '+probe(p,i)[0],offen(p.loesung)],p.bogen&&['Antwortbogen',p.bogen.pdf]]),
+    dazu:vorbei?'Das kam dran':'Das kommt dran',passt:k.etappen.filter(n=>D.wochen.some(w=>w.nr===n)).map(n=>['Etappe '+n,'#woche-'+n])};
+};
+const E=D.wochen.map(etappeZu),V=(D.praktikum||[]).map(versuchZu),K=(D.klausurtermine||[]).map(klausurZu),alle=[...E,...V,...K],T=(D.termine||[]).filter(t=>alle.some(x=>x.id===t[1]));
 const erster=id=>T.find(t=>t[1]===id)?.[0];
 // Aktuell ist, was laut Verlauf zuletzt dran war. Steht oben in der Datei eine andere Zahl als D.stand, gilt diese Etappe.
 let heute='e'+AKTUELLE_WOCHE,naechst='';
 if(AKTUELLE_WOCHE===D.stand&&T.length){heute=T.filter(t=>t[0]<=tag).at(-1)?.[1]||heute;naechst=T.find(t=>t[0]>tag&&t[1]!==heute)?.[1]||''}
 if(!alle.some(x=>x.id===heute)){E.push(etappeZu({nr:AKTUELLE_WOCHE,thema:'Material folgt in Kürze',material:{}}));E.sort((x,y)=>x.nr-y.nr);heute='e'+AKTUELLE_WOCHE}
-// Versuche stehen dort, wo sie laut Verlauf dran waren. Von den künftigen erscheint nur der nächste.
+// Versuche und Klausuren stehen dort, wo sie laut Verlauf dran waren. Von den künftigen erscheint nur der nächste Versuch
+// und die nächste Klausur. Eine Klausur steht nie vor einer Etappe, die sie prüft.
 const W=[...E],mitTermin=E.filter(x=>erster(x.id)).map(x=>x.nr),ab=mitTermin.length?Math.min(...mitTermin):Infinity;
-const kuenftig=V.filter(v=>erster(v.id)>tag).sort((x,y)=>erster(x.id)<erster(y.id)?-1:1)[0];
-for(const v of V.filter(v=>erster(v.id)&&(erster(v.id)<=tag||v===kuenftig)).sort((x,y)=>erster(x.id)<erster(y.id)?-1:1)){
-  let i=-1;W.forEach((x,k)=>{if(x.versuch||(erster(x.id)?erster(x.id)<=erster(v.id):x.nr<ab))i=k});W.splice(i+1,0,v)}
+const wann=x=>x.klausur||erster(x.id),frueher=(x,y)=>wann(x)<wann(y)?-1:1,bisNaechste=l=>{const s=l.filter(wann).sort(frueher),n=s.findIndex(x=>wann(x)>tag);return n<0?s:s.slice(0,n+1)};
+for(const v of [...bisNaechste(V),...bisNaechste(K)].sort(frueher)){
+  let i=-1;W.forEach((x,k)=>{if(!x.nr||x.nr<=v.bis||(erster(x.id)?erster(x.id)<=wann(v):x.nr<ab))i=k});W.splice(i+1,0,v)}
 let id;
 function station(neu,rollen){
   const i=W.findIndex(x=>x.id===neu),x=W[i];if(!x)return;id=neu;
   $('bild').innerHTML=bild(x.bild,x.ersatz,'3D-Bild: '+x.titel,true);
-  $('wort').innerHTML=`<p>${esc(x.marke)}${x.id===heute?', hier seid ihr':''}</p><h2>${esc(x.titel)}</h2>${x.los}<div class="neben">${links(x.neben)}</div>`+(x.passt.length?`<div class="passt"><b>Passt dazu</b><div>${links(x.passt)}</div></div>`:'');
+  $('wort').innerHTML=`<p>${esc(x.kopf||x.marke)}${x.id===heute?', hier seid ihr':''}</p><h2>${esc(x.titel)}</h2>${x.los}<div class="neben">${links(x.neben)}</div>`+(x.passt.length?`<div class="passt"><b>${x.dazu||'Passt dazu'}</b><div>${links(x.passt)}</div></div>`:'');
   $('vor').disabled=!i;$('nach').disabled=i===W.length-1;
   for(const b of $('pfad').querySelectorAll('button'))b.dataset.id===id?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current');
-  const p=$('pfad'),li=p.children[i];p.scrollTo({left:li.offsetLeft-(p.clientWidth-li.offsetWidth)/2,behavior:rollen?'smooth':'auto'});
+  const p=$('pfad'),li=p.querySelector('[aria-current]').parentNode;p.scrollTo({left:li.offsetLeft-(p.clientWidth-li.offsetWidth)/2,behavior:rollen?'smooth':'auto'});
   // Die gewählte Station bleibt in der Adresse, damit „Zurück“ wieder hierher führt.
-  const u=new URL(location.href);u.searchParams.delete('woche');u.searchParams.delete('versuch');if(id!==heute)u.searchParams.set(x.versuch?'versuch':'woche',x.versuch||x.nr);
+  const u=new URL(location.href);for(const n of ['woche','versuch','klausur'])u.searchParams.delete(n);if(id!==heute)u.searchParams.set(x.klausur?'klausur':x.versuch?'versuch':'woche',x.klausur||x.versuch||x.nr);
   try{history.replaceState(history.state,'',u.pathname+u.search+u.hash)}catch(e){}
 }
-const letzte=Math.max(0,...E.map(x=>x.nr));
-$('pfad').innerHTML=W.map(x=>`<li${x.id===heute?' class="heute"':x.id===naechst?' class="naechst"':''}><button type="button" data-id="${esc(x.id)}">${bild(x.bild,x.ersatz)}<span class="marke"><b>${esc(x.marke)}</b>${x.sol?'<b class="sol">SOL</b>':''}</span><span class="name">${esc(x.titel)}</span></button></li>`).join('')+`<li class="folgt"><i></i>Etappe ${letzte+1} folgt</li>`;
+const letzte=Math.max(0,...E.map(x=>x.nr)),folgt=`<li class="folgt"><i></i>Etappe ${letzte+1} folgt</li>`,davor=W.findIndex(x=>x.bis>letzte); // Prüft eine Klausur schon die nächste Etappe, folgt diese davor
+const punkte=W.map(x=>`<li${x.id===heute?' class="heute"':x.id===naechst?' class="naechst"':''}><button type="button" data-id="${esc(x.id)}">${bild(x.bild,x.ersatz)}<span class="marke"><b>${esc(x.marke)}</b>${x.sol?'<b class="sol">SOL</b>':''}</span><span class="name">${esc(x.name||x.titel)}</span></button></li>`);
+punkte.splice(davor<0?W.length:davor,0,folgt);$('pfad').innerHTML=punkte.join('');
 // Der Lerncoach liest die aktuelle Etappe von hier.
 try{localStorage.setItem('aktuelleEtappe:'+D.klasse,String(AKTUELLE_WOCHE===D.stand?+(T.filter(t=>t[0]<=tag&&t[1][0]==='e').at(-1)?.[1].slice(1)||D.stand):AKTUELLE_WOCHE))}catch(e){}
 
@@ -671,12 +692,13 @@ $('suchen').onclick=()=>{$('frage').value='';suche();$('dialog').showModal()};$(
 
 // ---------- Bedienung ----------
 $('pfad').onclick=e=>{const b=e.target.closest('button');if(b)station(b.dataset.id,true)};
+$('wort').onclick=e=>{const n=/^#woche-(\d+)$/.exec(e.target.closest('a')?.getAttribute('href')||'');if(n){e.preventDefault();station('e'+n[1],true)}};
 const schritt=d=>{const x=W[W.findIndex(y=>y.id===id)+d];if(x)station(x.id,true)};
 $('vor').onclick=()=>schritt(-1);$('nach').onclick=()=>schritt(1);
 const beamer=an=>{document.body.classList.toggle('beamer',an);scrollTo(0,0)};$('beamer').onclick=()=>beamer(true);$('aus').onclick=()=>beamer(false);
 addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='Escape')beamer(false);if(e.key==='ArrowRight')schritt(1);if(e.key==='ArrowLeft')schritt(-1)});
 const P=new URLSearchParams(location.search);station(heute);
-if(P.get('versuch'))station('v'+P.get('versuch'));else if(P.get('woche'))station('e'+Number(P.get('woche')));
+if(P.get('klausur'))station('k'+P.get('klausur'));else if(P.get('versuch'))station('v'+P.get('versuch'));else if(P.get('woche'))station('e'+Number(P.get('woche')));
 if(P.has('beamer'))beamer(true);
 // Alte Links: Abschnitte und Etappen hießen früher anders, #material=<pfad> öffnete Material in einem Betrachter.
 function anker(){const h=decodeURIComponent(location.hash.slice(1)),n=/^woche-(\d+)$/.exec(h),m=/^material=([\w\-./ ,]+\.html?)$/i.exec(h);
