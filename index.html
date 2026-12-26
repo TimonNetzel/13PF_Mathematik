@@ -65,7 +65,7 @@ var LKZ=(function(){
   return {norm:norm,hash:hash,naCode:naCode,naHash:naHash,naStimmt:naStimmt,stimmt:stimmt,angemeldet:angemeldet,merken:merken,abmelden:abmelden,gemerkt:gemerkt};
 })();
 </script>
-  <script>var SEITEN_VERSION = "65ad42c10f9b";</script>
+  <script>var SEITEN_VERSION = "9ae920ac1b13";</script>
 
   <!-- Alles Weitere erzeugt _werkzeuge/index_bauen.py. Bitte nicht von Hand ändern. -->
   <style>
@@ -453,6 +453,20 @@ var DATEN = {
     ]
    ],
    "planung": "planung/woche-10.pdf"
+  },
+  {
+   "nr": 11,
+   "material": {},
+   "extra": [],
+   "sol": {
+    "html": "woche-11/sol/index.html",
+    "situation": "Zwei Pakete im Handyspiel",
+    "stunden": 3,
+    "lernblatt": "woche-11/sol/Lernblatt.pdf"
+   },
+   "thema": "Zwei Pakete im Handyspiel",
+   "bild": "vergleich",
+   "passt": []
   }
  ],
  "materialien": [],
@@ -583,12 +597,8 @@ var DATEN = {
    "e10"
   ],
   [
-   "2026-12-21",
-   "e10"
-  ],
-  [
    "2027-01-11",
-   "e11"
+   "e10"
   ],
   [
    "2027-01-15",
@@ -600,7 +610,7 @@ var DATEN = {
   ],
   [
    "2027-01-18",
-   "e12"
+   "e11"
   ],
   [
    "2027-01-22",
@@ -612,7 +622,7 @@ var DATEN = {
   ],
   [
    "2027-01-25",
-   "e14"
+   "e12"
   ],
   [
    "2027-01-29",
@@ -620,6 +630,10 @@ var DATEN = {
   ],
   [
    "2027-01-29",
+   "e14"
+  ],
+  [
+   "2027-02-01",
    "e14"
   ]
  ],
@@ -711,7 +725,7 @@ const labor=[...(D.praktikum||[]).map(v=>({b:v.bild,t:v.nr+' '+v.titel,m:v.dauer
   ...D.modelle.map(m=>({t:m.titel,m:m.etappe?'Etappe '+m.etappe:'',a:[['3D-Modell drehen',m.html]]}))];
 $('labor').hidden=$('navlabor').hidden=!labor.length;$('lab').innerHTML=zeilen(labor);if(D.praktikum_material.length)$('labortitel').textContent='Labor und Zeichnen';
 const klausur=(k,name)=>({t:k.titel.split(' · ')[0],m:[k.wochen&&!k.titel.includes(k.wochen)&&'Etappen '+k.wochen,k.dauer].filter(Boolean).join(', '),a:[[name,offen(k)],k.html&&k.pdf&&['PDF',k.pdf],k.loesung&&['Lösung',offen(k.loesung)],k.bogen&&['Antwortbogen',k.bogen.pdf]]});
-const probe=[...D.probeklausuren,...D.probe_hilfen].map(k=>klausur(k,'Öffnen')),geschrieben=D.klausuren.map(k=>klausur(k,'Besprechung'));
+const probe=[...(D.operatoren?[{t:'Operatoren',m:'Was will die Aufgabe von mir? Mit Beispielen',a:[['Öffnen',D.operatoren.html],D.operatoren.pdf&&['PDF',D.operatoren.pdf]]}]:[]),...[...D.probeklausuren,...D.probe_hilfen].map(k=>klausur(k,'Öffnen'))],geschrieben=D.klausuren.map(k=>klausur(k,'Besprechung'));
 $('kl').innerHTML=`<div><h3>Vorbereiten</h3>${probe.length?`<ul class="zeilen">${zeilen(probe)}</ul>`:'<p>Die erste Probeklausur erscheint hier, sobald sie fertig ist.</p>'}</div><div><h3>Nachbereiten</h3>${geschrieben.length?`<ul class="zeilen">${zeilen(geschrieben)}</ul>`:'<p>Nach der Rückgabe stehen hier Musterlösung und Notenverteilung.</p>'}</div>`;
 const welten=(D.welten||[]).map(w=>({...w,sims:D.sim_pruefung.filter(s=>s.welt===w.id)})),lose=D.sim_pruefung.filter(s=>!welten.some(w=>w.id===s.welt));
 if(lose.length)welten.push({titel:'Weitere Simulationen',farbe:D.farbe,sims:lose});
