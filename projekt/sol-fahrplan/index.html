@@ -393,14 +393,15 @@ if (PLAN.length === 2) {
   document.documentElement.style.setProperty("--anzahl", "2");
   STUNDEN.length = LK.length = 2;
   STUNDEN[0].vorgehen[2] = "Schreib den Merkkasten in eigenen Worten.";
-  STUNDEN[1].vorgehen[2] = "Gib nach sechs Minuten ab. Vergleiche deine Lösung und halte dein nächstes Ziel fest.";
+  var r = KLASSE.ruhig, bilanz = PLAN[1].phasen[1].bilanz;
+  STUNDEN[1].vorgehen[2] = "Gib nach " + (r ? "acht" : "sechs") + " Minuten ab. Vergleiche deine Lösung und halte dein nächstes Ziel fest.";
   FALLEN[3][1] = "Füll das Lernblatt bei jedem Schritt aus. Am Ende bleiben zwei Minuten.";
   LK[1].aus = "Beide Aufgaben selbst bewerten, Lernblatt sichern.";
   LK[1].zeilen = [
     ["allein", "Eine Regel aus dem Kopf, Plan prüfen und D einführen.", ["@Wahltraining"]],
-    ["allein, dann zu zweit", "Bei Minute 14 Feld 06 ausfüllen.", ["14: Zwischenbilanz", "@Teamauftrag"]],
-    ["zu zweit oder zu dritt", "3 Minuten allein, 9 Minuten gemeinsam, 3 Minuten Faktencheck.", ["23: zusammenarbeiten", "32: Faktencheck", "@Mini-Klausur"]],
-    ["allein", "6 Minuten Aufgaben, 2 Minuten Vergleich, 2 Minuten Rückblick.", ["41: abgeben", "43: Rückblick", "@Lernblatt gesichert"]]
+    ["allein, dann zu zweit", "Bei Minute " + bilanz + " Feld 06 ausfüllen.", [bilanz + ": Zwischenbilanz", "@Teamauftrag"]],
+    ["zu zweit oder zu dritt", r ? "5 Minuten allein, 3 Minuten zusammensetzen, 3 Minuten Faktencheck." : "3 Minuten allein, 9 Minuten gemeinsam, 3 Minuten Faktencheck.", r ? ["27: zusammensetzen", "30: Faktencheck", "@Mini-Klausur"] : ["23: zusammenarbeiten", "32: Faktencheck", "@Mini-Klausur"]],
+    ["allein", (r ? 8 : 6) + " Minuten Aufgaben, 2 Minuten Vergleich, 2 Minuten Rückblick.", ["41: abgeben", "43: Rückblick", "@Lernblatt gesichert"]]
   ];
   LK_ALLGEMEIN = LK_ALLGEMEIN.replace("Teamarbeit und Gegenprobe", "Teamarbeit und Wahltraining").replace("die Gegenprobe", "die Mini-Klausur");
 }
