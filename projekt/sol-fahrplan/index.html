@@ -317,7 +317,7 @@ var LK = [
     zeilen: [
       ["allein", "Bleiben oder wechseln, aber mit Grund.", ["@Wahltraining"]],
       ["allein", "Beraten. Neue oder schwere Schwerpunkte zuerst besuchen. Gespräche für die Beobachtung nutzen.", [PLAN[1].phasen[1].bilanz + ": 3 Min. Zwischenbilanz zu zweit", "@Teamauftrag"]],
-      ["zu zweit oder zu dritt", "4 Min. Rolle allein, 8 Min. gemeinsam. Bei zwei Schülern übernimmt einer die dritte Rolle mit.", ["@Gegenprobe"]],
+      ["zu dritt, sonst zu zweit", "4 Min. Rolle allein, 8 Min. gemeinsam. Dreierteams bilden. Zu zweit ist Karte C schon gelöst.", ["@Gegenprobe"]],
       ["allein", "Ruhe für die Einzelarbeit. Keine Hilfen.", ["@offene Frage notiert"]]
     ]
   },
@@ -400,7 +400,7 @@ if (PLAN.length === 2) {
   LK[1].zeilen = [
     ["allein", "Eine Frage zu altem Stoff, Plan prüfen und D einführen.", ["@Wahltraining"]],
     ["allein, dann zu zweit", "Bei Minute " + bilanz + " Feld 06 ausfüllen.", [bilanz + ": Zwischenbilanz", "@Teamauftrag"]],
-    ["zu zweit oder zu dritt", r ? "5 Minuten allein, 3 Minuten zusammensetzen, 3 Minuten Faktencheck." : "3 Minuten allein, 9 Minuten gemeinsam, 3 Minuten Faktencheck.", r ? ["27: zusammensetzen", "30: Faktencheck", "@Mini-Klausur"] : ["23: zusammenarbeiten", "32: Faktencheck", "@Mini-Klausur"]],
+    ["zu dritt, sonst zu zweit", r ? "5 Minuten allein, 3 Minuten zusammensetzen, 3 Minuten Faktencheck." : "3 Minuten allein, 9 Minuten gemeinsam, 3 Minuten Faktencheck.", r ? ["27: zusammensetzen", "30: Faktencheck", "@Mini-Klausur"] : ["23: zusammenarbeiten", "32: Faktencheck", "@Mini-Klausur"]],
     ["allein", (r ? 8 : 6) + " Minuten Aufgaben, 2 Minuten Vergleich, 2 Minuten Rückblick.", ["41: abgeben", "43: Rückblick", "@Lernblatt gesichert"]]
   ];
   LK_ALLGEMEIN = LK_ALLGEMEIN.replace("Teamarbeit und Gegenprobe", "Teamarbeit und Wahltraining").replace("die Gegenprobe", "die Mini-Klausur");
